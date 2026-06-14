@@ -1,0 +1,111 @@
+id,name,type,industry,account_tier,region,billing_city,annual_revenue,number_of_employees,health_status
+ACC001,Infosys,Prospect,IT Services,Enterprise,North,Lucknow,212400000000,46225,Healthy
+ACC002,Tata Consultancy Services,Customer,IT Services,MidMarket,South,Hyderabad,15100000000,19870,At-Risk
+ACC003,Wipro,Partner,IT Services,SMB,East,Ranchi,6400000000,391,Critical
+ACC004,HCL Technologies,Prospect,IT Services,Enterprise,West,Pune,411100000000,549903,Healthy
+ACC005,Tech Mahindra,Customer,IT Services,MidMarket,North,Noida,35900000000,9223,At-Risk
+ACC006,Reliance Industries,Partner,Manufacturing,SMB,South,Coimbatore,4500000000,1629,Critical
+ACC007,Mahindra & Mahindra,Prospect,Manufacturing,Enterprise,East,Patna,587400000000,311369,Healthy
+ACC008,Larsen & Toubro,Customer,Manufacturing,MidMarket,West,Ahmedabad,13200000000,14449,At-Risk
+ACC009,Tata Steel,Partner,Manufacturing,SMB,North,Gurgaon,5400000000,1694,Critical
+ACC010,Bajaj Auto,Prospect,Manufacturing,Enterprise,South,Kochi,234500000000,416922,Healthy
+ACC011,HDFC Bank,Customer,Banking,MidMarket,East,Guwahati,39600000000,8300,At-Risk
+ACC012,ICICI Bank,Partner,Banking,SMB,West,Mumbai,1500000000,363,Critical
+ACC013,State Bank of India,Prospect,Banking,Enterprise,North,Noida,195400000000,418591,Healthy
+ACC014,Axis Bank,Customer,Banking,MidMarket,South,Mysore,26600000000,14130,At-Risk
+ACC015,Kotak Mahindra Bank,Partner,Banking,SMB,East,Bhubaneswar,4400000000,1293,Critical
+ACC016,Sun Pharmaceutical,Prospect,Pharma,Enterprise,West,Nashik,431000000000,191339,Healthy
+ACC017,Dr Reddys Laboratories,Customer,Pharma,MidMarket,North,Gurgaon,36500000000,12626,At-Risk
+ACC018,Cipla,Partner,Pharma,SMB,South,Bangalore,3900000000,1021,Critical
+ACC019,Biocon,Prospect,Pharma,Enterprise,East,Guwahati,138400000000,241231,Healthy
+ACC020,Lupin,Customer,Pharma,MidMarket,West,Nashik,33500000000,17035,At-Risk
+ACC021,Flipkart,Partner,Retail,SMB,North,Gurgaon,2700000000,738,Critical
+ACC022,Reliance Retail,Prospect,Retail,Enterprise,South,Mysore,731900000000,438801,Healthy
+ACC023,Avenue Supermarts,Customer,Retail,MidMarket,East,Bhubaneswar,34000000000,4978,At-Risk
+ACC024,Trent,Partner,Retail,SMB,West,Mumbai,2400000000,1822,Critical
+ACC025,Nykaa,Prospect,Retail,Enterprise,North,Lucknow,721600000000,86613,Healthy
+ACC026,Zomato,Customer,Internet,MidMarket,South,Coimbatore,31900000000,10238,At-Risk
+ACC027,Swiggy,Partner,Internet,SMB,East,Kolkata,2400000000,1774,Critical
+ACC028,Paytm,Prospect,Fintech,Enterprise,West,Nashik,587300000000,136970,Healthy
+ACC029,PhonePe,Customer,Fintech,MidMarket,North,Noida,31200000000,10630,At-Risk
+ACC030,Razorpay,Partner,Fintech,SMB,South,Hyderabad,7400000000,1923,Critical
+ACC031,Ola Electric,Prospect,Manufacturing,Enterprise,East,Ranchi,355800000000,180263,Healthy
+ACC032,Maruti Suzuki,Customer,Manufacturing,MidMarket,West,Pune,35600000000,2018,At-Risk
+ACC033,Asian Paints,Partner,Manufacturing,SMB,North,Gurgaon,7200000000,943,Critical
+ACC034,Hindustan Unilever,Prospect,Retail,Enterprise,South,Chennai,422300000000,80738,Healthy
+ACC035,ITC,Customer,Manufacturing,MidMarket,East,Ranchi,12000000000,17924,At-Risk
+ACC036,Britannia Industries,Partner,Retail,SMB,West,Mumbai,7800000000,1551,Critical
+ACC037,Adani Enterprises,Prospect,Manufacturing,Enterprise,North,Jaipur,300500000000,297932,Healthy
+ACC038,JSW Steel,Customer,Manufacturing,MidMarket,South,Coimbatore,29600000000,19671,At-Risk
+ACC039,UltraTech Cement,Partner,Manufacturing,SMB,East,Bhubaneswar,4900000000,1097,Critical
+ACC040,Bharti Airtel,Prospect,Telecom,Enterprise,West,Surat,769700000000,146882,Healthy
+ACC041,Infosys Pvt Ltd,Customer,IT Services,MidMarket,North,Delhi,25300000000,9540,At-Risk
+ACC042,Tata Consultancy Services Pvt Ltd,Partner,IT Services,SMB,South,Hyderabad,1000000000,668,Critical
+ACC043,Wipro Pvt Ltd,Prospect,IT Services,Enterprise,East,Kolkata,81400000000,366479,Healthy
+ACC044,HCL Technologies Pvt Ltd,Customer,IT Services,MidMarket,West,Pune,22200000000,9020,At-Risk
+ACC045,Tech Mahindra Pvt Ltd,Partner,IT Services,SMB,North,Noida,8300000000,1806,Critical
+ACC046,Reliance Industries Pvt Ltd,Prospect,Manufacturing,Enterprise,South,Kochi,696900000000,219659,Healthy
+ACC047,Mahindra & Mahindra Pvt Ltd,Customer,Manufacturing,MidMarket,East,Patna,26100000000,15470,At-Risk
+ACC048,Larsen & Toubro Pvt Ltd,Partner,Manufacturing,SMB,West,Nashik,1600000000,1024,Critical
+ACC049,Tata Steel Pvt Ltd,Prospect,Manufacturing,Enterprise,North,Lucknow,585900000000,134576,Healthy
+ACC050,Bajaj Auto Pvt Ltd,Customer,Manufacturing,MidMarket,South,Hyderabad,35400000000,6593,At-Risk
+ACC051,HDFC Bank Pvt Ltd,Partner,Banking,SMB,East,Bhubaneswar,4500000000,1990,Critical
+ACC052,ICICI Bank Pvt Ltd,Prospect,Banking,Enterprise,West,Mumbai,756000000000,597057,Healthy
+ACC053,State Bank of India Pvt Ltd,Customer,Banking,MidMarket,North,Lucknow,35600000000,5056,At-Risk
+ACC054,Axis Bank Pvt Ltd,Partner,Banking,SMB,South,Hyderabad,3100000000,1185,Critical
+ACC055,Kotak Mahindra Bank Pvt Ltd,Prospect,Banking,Enterprise,East,Bhubaneswar,687000000000,81483,Healthy
+ACC056,Sun Pharmaceutical Pvt Ltd,Customer,Pharma,MidMarket,West,Mumbai,27900000000,16909,At-Risk
+ACC057,Dr Reddys Laboratories Pvt Ltd,Partner,Pharma,SMB,North,Jaipur,8100000000,588,Critical
+ACC058,Cipla Pvt Ltd,Prospect,Pharma,Enterprise,South,Chennai,386600000000,81324,Healthy
+ACC059,Biocon Pvt Ltd,Customer,Pharma,MidMarket,East,Guwahati,10900000000,17623,At-Risk
+ACC060,Lupin Pvt Ltd,Partner,Pharma,SMB,West,Surat,3000000000,364,Critical
+ACC061,Flipkart Pvt Ltd,Prospect,Retail,Enterprise,North,Noida,142200000000,91262,Healthy
+ACC062,Reliance Retail Pvt Ltd,Customer,Retail,MidMarket,South,Bangalore,37100000000,3302,At-Risk
+ACC063,Avenue Supermarts Pvt Ltd,Partner,Retail,SMB,East,Kolkata,6300000000,734,Critical
+ACC064,Trent Pvt Ltd,Prospect,Retail,Enterprise,West,Pune,544700000000,270280,Healthy
+ACC065,Nykaa Pvt Ltd,Customer,Retail,MidMarket,North,Noida,23300000000,12360,At-Risk
+ACC066,Zomato Pvt Ltd,Partner,Internet,SMB,South,Bangalore,1100000000,350,Critical
+ACC067,Swiggy Pvt Ltd,Prospect,Internet,Enterprise,East,Ranchi,379200000000,550458,Healthy
+ACC068,Paytm Pvt Ltd,Customer,Fintech,MidMarket,West,Ahmedabad,11500000000,14108,At-Risk
+ACC069,PhonePe Pvt Ltd,Partner,Fintech,SMB,North,Noida,6600000000,1452,Critical
+ACC070,Razorpay Pvt Ltd,Prospect,Fintech,Enterprise,South,Mysore,896600000000,28203,Healthy
+ACC071,Ola Electric Pvt Ltd,Customer,Manufacturing,MidMarket,East,Kolkata,14800000000,5782,At-Risk
+ACC072,Maruti Suzuki Pvt Ltd,Partner,Manufacturing,SMB,West,Nashik,8000000000,777,Critical
+ACC073,Asian Paints Pvt Ltd,Prospect,Manufacturing,Enterprise,North,Chandigarh,375000000000,379536,Healthy
+ACC074,Hindustan Unilever Pvt Ltd,Customer,Retail,MidMarket,South,Mysore,21500000000,18008,At-Risk
+ACC075,ITC Pvt Ltd,Partner,Manufacturing,SMB,East,Kolkata,2100000000,290,Critical
+ACC076,Britannia Industries Pvt Ltd,Prospect,Retail,Enterprise,West,Mumbai,576400000000,157174,Healthy
+ACC077,Adani Enterprises Pvt Ltd,Customer,Manufacturing,MidMarket,North,Lucknow,30600000000,16014,At-Risk
+ACC078,JSW Steel Pvt Ltd,Partner,Manufacturing,SMB,South,Bangalore,2400000000,1317,Critical
+ACC079,UltraTech Cement Pvt Ltd,Prospect,Manufacturing,Enterprise,East,Kolkata,634900000000,599364,Healthy
+ACC080,Bharti Airtel Pvt Ltd,Customer,Telecom,MidMarket,West,Pune,10100000000,13948,At-Risk
+ACC081,Infosys India,Partner,IT Services,SMB,North,Delhi,5500000000,1565,Critical
+ACC082,Tata Consultancy Services India,Prospect,IT Services,Enterprise,South,Bangalore,609400000000,446117,Healthy
+ACC083,Wipro India,Customer,IT Services,MidMarket,East,Bhubaneswar,17000000000,2812,At-Risk
+ACC084,HCL Technologies India,Partner,IT Services,SMB,West,Nashik,5200000000,746,Critical
+ACC085,Tech Mahindra India,Prospect,IT Services,Enterprise,North,Noida,207100000000,421124,Healthy
+ACC086,Reliance Industries India,Customer,Manufacturing,MidMarket,South,Kochi,19300000000,17083,At-Risk
+ACC087,Mahindra & Mahindra India,Partner,Manufacturing,SMB,East,Guwahati,3900000000,1551,Critical
+ACC088,Larsen & Toubro India,Prospect,Manufacturing,Enterprise,West,Pune,682800000000,364207,Healthy
+ACC089,Tata Steel India,Customer,Manufacturing,MidMarket,North,Delhi,22200000000,18692,At-Risk
+ACC090,Bajaj Auto India,Partner,Manufacturing,SMB,South,Mysore,7800000000,436,Critical
+ACC091,HDFC Bank India,Prospect,Banking,Enterprise,East,Guwahati,322500000000,298361,Healthy
+ACC092,ICICI Bank India,Customer,Banking,MidMarket,West,Surat,30200000000,12278,At-Risk
+ACC093,State Bank of India India,Partner,Banking,SMB,North,Chandigarh,7500000000,1380,Critical
+ACC094,Axis Bank India,Prospect,Banking,Enterprise,South,Hyderabad,447300000000,66542,Healthy
+ACC095,Kotak Mahindra Bank India,Customer,Banking,MidMarket,East,Ranchi,35500000000,13934,At-Risk
+ACC096,Sun Pharmaceutical India,Partner,Pharma,SMB,West,Mumbai,5200000000,1674,Critical
+ACC097,Dr Reddys Laboratories India,Prospect,Pharma,Enterprise,North,Gurgaon,860800000000,344308,Healthy
+ACC098,Cipla India,Customer,Pharma,MidMarket,South,Kochi,23100000000,8286,At-Risk
+ACC099,Biocon India,Partner,Pharma,SMB,East,Patna,3200000000,1322,Critical
+ACC100,Lupin India,Prospect,Pharma,Enterprise,West,Mumbai,527800000000,320850,Healthy
+ACC101,Flipkart India,Customer,Retail,MidMarket,North,Chandigarh,39000000000,17236,At-Risk
+ACC102,Reliance Retail India,Partner,Retail,SMB,South,Kochi,3700000000,1825,Critical
+ACC103,Avenue Supermarts India,Prospect,Retail,Enterprise,East,Bhubaneswar,168900000000,317571,Healthy
+ACC104,Trent India,Customer,Retail,MidMarket,West,Nashik,39700000000,5060,At-Risk
+ACC105,Nykaa India,Partner,Retail,SMB,North,Noida,4900000000,501,Critical
+ACC106,Zomato India,Prospect,Internet,Enterprise,South,Bangalore,105700000000,276736,Healthy
+ACC107,Swiggy India,Customer,Internet,MidMarket,East,Kolkata,31300000000,8371,At-Risk
+ACC108,Paytm India,Partner,Fintech,SMB,West,Nashik,5900000000,699,Critical
+ACC109,PhonePe India,Prospect,Fintech,Enterprise,North,Noida,39000000000,131764,Healthy
+ACC110,Razorpay India,Customer,Fintech,MidMarket,South,Hyderabad,34500000000,3645,At-Risk

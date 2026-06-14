@@ -1,0 +1,390 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix saas: <https://ontology.metafore.dev/saas/1.0#> .
+@prefix sfdc: <https://metafore.ai/ontology/sfdc/phase0#> .
+@prefix map:  <https://metafore.ai/ontology/mapping/sfdc-saas#> .
+
+#################################################################
+# Mapping ontology header
+#################################################################
+
+<https://metafore.ai/ontology/mapping/sfdc-saas> a owl:Ontology ;
+    rdfs:label "Salesforce Phase 0 → SaaS Application Ontology crosswalk" ;
+    dcterms:created "2026-05-26"^^xsd:date ;
+    dcterms:source <https://metafore.ai/ontology/sfdc/phase0> ;
+    dcterms:references <https://ontology.metafore.dev/saas/1.0> ;
+    rdfs:comment "Reified, queryable crosswalk from the Salesforce Sales/Service/Platform Phase 0 source-side primitives onto the Metafore SaaS Application Ontology v2.0.0 (business/process/data/experience/application/governance/infrastructure/non-functional). Each map:Mapping reifies one source→target correspondence with a fidelity rating and note. Companion to sfdc-phase0-to-saas_ontology-mapping.md and parallel to sfdc-phase0-to-mal_alm-mapping.ttl." ;
+    owl:versionInfo "1.0" .
+
+#################################################################
+# Mapping vocabulary
+#################################################################
+
+map:Mapping a owl:Class ;
+    rdfs:label "Mapping" ;
+    rdfs:comment "A reified correspondence between a Salesforce Phase 0 concept and a SaaS Application Ontology construct, with a fidelity rating." .
+
+map:sourceConcept a owl:ObjectProperty ; rdfs:domain map:Mapping ; rdfs:range skos:Concept ;
+    rdfs:comment "The Salesforce-side concept being mapped." .
+map:targetConstruct a owl:ObjectProperty ; rdfs:domain map:Mapping ; rdfs:range owl:Class ;
+    rdfs:comment "The SaaS-ontology class the source maps onto (may be repeated). Absent when fidelity is 'gap' or 'none'." .
+map:fidelity a owl:DatatypeProperty ; rdfs:domain map:Mapping ; rdfs:range xsd:string ;
+    rdfs:comment "One of: full | partial | gap | none-reverse." .
+map:docSection a owl:DatatypeProperty ; rdfs:domain map:Mapping ; rdfs:range xsd:string .
+map:note a owl:DatatypeProperty ; rdfs:domain map:Mapping ; rdfs:range xsd:string .
+
+# SKOS shortcuts on source concepts:
+#   skos:closeMatch ~ full   skos:broadMatch ~ partial   skos:relatedMatch ~ weak/gap-adjacent
+
+#################################################################
+# Source concepts (Salesforce Phase 0 primitives)
+#################################################################
+
+sfdc:PlatformFoundation a skos:Concept ; skos:prefLabel "Platform Foundation (substrate)" .
+sfdc:MultiTenancy       a skos:Concept ; skos:prefLabel "Multi-tenancy model" .
+sfdc:OrgTopology        a skos:Concept ; skos:prefLabel "Org topology (prod/sandbox/scratch) & editions" .
+sfdc:Namespaces         a skos:Concept ; skos:prefLabel "Namespaces / managed packages" .
+sfdc:GovernorLimits     a skos:Concept ; skos:prefLabel "Governor limits / transaction throughput" .
+sfdc:StorageModel       a skos:Concept ; skos:prefLabel "Storage model" .
+sfdc:Object             a skos:Concept ; skos:prefLabel "Standard/Custom Object" .
+sfdc:ExternalObject     a skos:Concept ; skos:prefLabel "External Object (__x)" .
+sfdc:BigObject          a skos:Concept ; skos:prefLabel "Big Object (__b)" .
+sfdc:ConfigStore        a skos:Concept ; skos:prefLabel "Custom Metadata Type / Custom Setting" .
+sfdc:RecordType         a skos:Concept ; skos:prefLabel "Record Type (variant)" .
+sfdc:FieldType          a skos:Concept ; skos:prefLabel "Field type catalog" .
+sfdc:FormulaField       a skos:Concept ; skos:prefLabel "Formula / Roll-Up Summary field (computed)" .
+sfdc:CompoundField      a skos:Concept ; skos:prefLabel "Compound field (Address/Name)" .
+sfdc:DataClassification a skos:Concept ; skos:prefLabel "Field classification (PII/GDPR/HIPAA)" .
+sfdc:FieldHistory       a skos:Concept ; skos:prefLabel "Field history / retention" .
+sfdc:Relationship       a skos:Concept ; skos:prefLabel "Relationship taxonomy (lookup/master-detail)" .
+sfdc:PolymorphicLookup  a skos:Concept ; skos:prefLabel "Polymorphic lookup (WhatId/WhoId)" .
+sfdc:SystemFields       a skos:Concept ; skos:prefLabel "System/audit fields & ownership" .
+
+sfdc:Flow               a skos:Concept ; skos:prefLabel "Flow (record/screen/scheduled/event-triggered)" .
+sfdc:FlowDecision       a skos:Concept ; skos:prefLabel "Flow Decision node" .
+sfdc:FlowAction         a skos:Concept ; skos:prefLabel "Flow Create/Update/Delete/Get/Action node" .
+sfdc:FlowFault          a skos:Concept ; skos:prefLabel "Flow fault path" .
+sfdc:FlowWait           a skos:Concept ; skos:prefLabel "Flow Wait / Paused Interview" .
+sfdc:ApprovalProcess    a skos:Concept ; skos:prefLabel "Approval Process" .
+sfdc:ApexTrigger        a skos:Concept ; skos:prefLabel "Apex Trigger (procedural)" .
+sfdc:WorkflowRule       a skos:Concept ; skos:prefLabel "Workflow Rule (legacy)" .
+sfdc:ObjectRules        a skos:Concept ; skos:prefLabel "Assignment/Auto-Response/Escalation rules" .
+sfdc:AsyncExecution     a skos:Concept ; skos:prefLabel "Async execution (future/queueable/batch/schedule)" .
+sfdc:PlatformEvent      a skos:Concept ; skos:prefLabel "Platform Event publish/subscribe" .
+sfdc:ChangeDataCapture  a skos:Concept ; skos:prefLabel "Change Data Capture" .
+sfdc:StageMachine       a skos:Concept ; skos:prefLabel "Object lifecycle (Stage/Status state machine)" .
+sfdc:OrderOfOperations  a skos:Concept ; skos:prefLabel "Order of operations (11-stage save)" .
+sfdc:Criteria           a skos:Concept ; skos:prefLabel "Boolean criteria / guard" .
+
+sfdc:ValidationRule     a skos:Concept ; skos:prefLabel "Validation Rule" .
+sfdc:ProfilePermSet     a skos:Concept ; skos:prefLabel "Profile / Permission Set" .
+sfdc:OWD                a skos:Concept ; skos:prefLabel "Org-Wide Default" .
+sfdc:RoleHierarchy      a skos:Concept ; skos:prefLabel "Role hierarchy" .
+sfdc:SharingRule        a skos:Concept ; skos:prefLabel "Sharing Rule" .
+sfdc:Team               a skos:Concept ; skos:prefLabel "Team-based sharing" .
+sfdc:ManualApexShare    a skos:Concept ; skos:prefLabel "Manual / Apex managed sharing" .
+sfdc:ImplicitSharing    a skos:Concept ; skos:prefLabel "Implicit sharing" .
+sfdc:RestrictionRule    a skos:Concept ; skos:prefLabel "Restriction Rule (subtractive)" .
+sfdc:FLS                a skos:Concept ; skos:prefLabel "Field-Level Security" .
+sfdc:LoginPolicy        a skos:Concept ; skos:prefLabel "Login / session / MFA policy" .
+sfdc:PolicyBinding      a skos:Concept ; skos:prefLabel "Policy → object/process binding" .
+sfdc:EffectiveAccess    a skos:Concept ; skos:prefLabel "Effective-access composition (emergent)" .
+
+sfdc:ToolPrimitive      a skos:Concept ; skos:prefLabel "Tool primitive (callable surfaces)" .
+sfdc:SObjectCRUD        a skos:Concept ; skos:prefLabel "Standard sObject CRUD API" .
+sfdc:InvocableMethod    a skos:Concept ; skos:prefLabel "Invocable method / Apex REST" .
+sfdc:ExternalService    a skos:Concept ; skos:prefLabel "External Service (OpenAPI op)" .
+sfdc:QuickAction        a skos:Concept ; skos:prefLabel "Quick Action" .
+sfdc:OutboundMessage    a skos:Concept ; skos:prefLabel "Outbound Message" .
+sfdc:InboundActionSurface a skos:Concept ; skos:prefLabel "Inbound action surface (Web-to-Lead/Case, Email Services, Sites)" .
+sfdc:SideEffectTaxonomy a skos:Concept ; skos:prefLabel "Side-effect taxonomy / transaction participation / idempotency" .
+
+sfdc:InboundAPI         a skos:Concept ; skos:prefLabel "Inbound APIs (REST/SOAP/Bulk/Composite/...)" .
+sfdc:AuthSurface        a skos:Concept ; skos:prefLabel "Auth surfaces (OAuth / Connected App)" .
+sfdc:NamedCredential    a skos:Concept ; skos:prefLabel "Named / External Credentials" .
+sfdc:OutboundCallout    a skos:Concept ; skos:prefLabel "Outbound callouts" .
+sfdc:Streaming          a skos:Concept ; skos:prefLabel "Streaming (Platform Events / CDC / Pub-Sub)" .
+sfdc:BatchETL           a skos:Concept ; skos:prefLabel "Batch / ETL" .
+
+sfdc:FormulaLanguage    a skos:Concept ; skos:prefLabel "Formula language (150+ functions)" .
+sfdc:SOQL               a skos:Concept ; skos:prefLabel "SOQL" .
+sfdc:SOSL               a skos:Concept ; skos:prefLabel "SOSL" .
+sfdc:ApexSemantics      a skos:Concept ; skos:prefLabel "Apex semantics" .
+sfdc:LightningUI        a skos:Concept ; skos:prefLabel "Lightning UI metadata" .
+sfdc:I18n               a skos:Concept ; skos:prefLabel "Internationalization / locale" .
+
+sfdc:LeadConversion     a skos:Concept ; skos:prefLabel "Lead conversion (atomic operation)" .
+sfdc:Forecasting        a skos:Concept ; skos:prefLabel "Collaborative Forecasts" .
+sfdc:Rollup             a skos:Concept ; skos:prefLabel "Roll-up behaviors" .
+sfdc:Editions           a skos:Concept ; skos:prefLabel "Editions / licenses" .
+sfdc:EntitlementProcess a skos:Concept ; skos:prefLabel "Entitlement Process / Milestone (time-aware SLA)" .
+sfdc:Knowledge          a skos:Concept ; skos:prefLabel "Knowledge (versioning/translation/channels)" .
+sfdc:OmniChannel        a skos:Concept ; skos:prefLabel "Omni-Channel routing" .
+
+sfdc:AILayer            a skos:Concept ; skos:prefLabel "Einstein / Agentforce / Data Cloud (out of scope)" .
+sfdc:InfraAbstracted    a skos:Concept ; skos:prefLabel "Infrastructure (abstracted by Salesforce SaaS)" .
+sfdc:OpsAbstracted      a skos:Concept ; skos:prefLabel "Observability / Risk (uncharacterized in Phase 0)" .
+
+#################################################################
+# SKOS mapping relations (concept-level shortcuts)
+#################################################################
+
+sfdc:Object             skos:closeMatch   saas:BusinessEntity .
+sfdc:StageMachine       skos:closeMatch   saas:StateMachine .
+sfdc:Flow               skos:closeMatch   saas:Workflow .
+sfdc:FlowFault          skos:closeMatch   saas:ExceptionPath .
+sfdc:PlatformEvent      skos:closeMatch   saas:EventChannel .
+sfdc:SObjectCRUD        skos:closeMatch   saas:APIEndpoint .
+sfdc:QuickAction        skos:closeMatch   saas:UserAction .
+sfdc:AuthSurface        skos:closeMatch   saas:AuthenticationMethod .
+sfdc:DataClassification skos:closeMatch   saas:DataClassification .
+sfdc:Editions           skos:closeMatch   saas:PlanTier .
+sfdc:MultiTenancy       skos:closeMatch   saas:Tenant .
+sfdc:EntitlementProcess skos:broadMatch   saas:SLA .
+sfdc:ProfilePermSet     skos:broadMatch   saas:Permission .
+sfdc:ValidationRule     skos:broadMatch   saas:Policy .
+sfdc:LightningUI        skos:broadMatch   saas:UIScreen .
+sfdc:Criteria           skos:relatedMatch saas:DecisionRule .
+sfdc:OrderOfOperations  skos:relatedMatch saas:Workflow .
+
+#################################################################
+# Reified mappings
+#################################################################
+
+### --- Platform / substrate ---
+map:m_multitenancy a map:Mapping ; map:sourceConcept sfdc:MultiTenancy ;
+    map:targetConstruct saas:Tenant , saas:SaaSApplication ;
+    map:fidelity "full" ; map:docSection "1.1" ; map:note "True multi-tenant SaaS maps directly to SaaSApplication + Tenant." .
+map:m_orgtopology a map:Mapping ; map:sourceConcept sfdc:OrgTopology ;
+    map:targetConstruct saas:Environment ;
+    map:fidelity "partial" ; map:docSection "1.3" ; map:note "Prod/sandbox/scratch → Environment; edition gating → SubscriptionPlan/PlanTier." .
+map:m_namespaces a map:Mapping ; map:sourceConcept sfdc:Namespaces ;
+    map:targetConstruct saas:BoundedContext , saas:ProductModule , saas:ExternalDependency ;
+    map:fidelity "partial" ; map:docSection "1.4" ; map:note "Managed-package namespace ≈ BoundedContext/ProductModule; opacity ≈ ExternalDependency." .
+map:m_governorlimits a map:Mapping ; map:sourceConcept sfdc:GovernorLimits ;
+    map:targetConstruct saas:PerformanceConstraint , saas:ScalabilityProfile ;
+    map:fidelity "partial" ; map:docSection "1.1/1.5" ; map:note "Per-transaction caps → quality-attribute constraints (conceptual, not enforced)." .
+map:m_storage a map:Mapping ; map:sourceConcept sfdc:StorageModel ;
+    map:targetConstruct saas:DataStore , saas:StorageVolume ;
+    map:fidelity "partial" ; map:docSection "1.9" ; map:note "Data/file storage quotas → DataStore/StorageVolume." .
+
+### --- Entity ---
+map:m_object a map:Mapping ; map:sourceConcept sfdc:Object ;
+    map:targetConstruct saas:BusinessEntity , saas:DataStructure , saas:RelationalDatabase ;
+    map:fidelity "full" ; map:docSection "2.1" ; map:note "Object → BusinessEntity persistsIn DataStructure hostedInStore RelationalDatabase." .
+map:m_externalobject a map:Mapping ; map:sourceConcept sfdc:ExternalObject ;
+    map:targetConstruct saas:BusinessEntity , saas:ExternalDependency , saas:Integration ;
+    map:fidelity "partial" ; map:docSection "2.11" ; map:note "Federation expressible; degraded-DML semantics not." .
+map:m_bigobject a map:Mapping ; map:sourceConcept sfdc:BigObject ;
+    map:targetConstruct saas:DataLake , saas:DataWarehouse , saas:ObjectStore ;
+    map:fidelity "partial" ; map:docSection "2.10" ; map:note "Archival store maps; append-only + index-only-query constraints not." .
+map:m_configstore a map:Mapping ; map:sourceConcept sfdc:ConfigStore ;
+    map:targetConstruct saas:DataObject , saas:Policy ;
+    map:fidelity "partial" ; map:docSection "2.8/2.9" ; map:note "Records-as-metadata / config tables loosely map." .
+map:m_recordtype a map:Mapping ; map:sourceConcept sfdc:RecordType ;
+    map:fidelity "gap" ; map:docSection "2.6" ; map:note "No variant-of-entity concept retaining picklist-subset + process binding." .
+map:m_fieldtype a map:Mapping ; map:sourceConcept sfdc:FieldType ;
+    map:fidelity "gap" ; map:docSection "2.3" ; map:note "Below ontology grain — no Field/Attribute class or type enum." .
+map:m_formulafield a map:Mapping ; map:sourceConcept sfdc:FormulaField ;
+    map:fidelity "gap" ; map:docSection "2.3" ; map:note "No computed/aggregate attribute (no formula or rollup engine)." .
+map:m_compoundfield a map:Mapping ; map:sourceConcept sfdc:CompoundField ;
+    map:fidelity "gap" ; map:docSection "2.13" ; map:note "No compound-type modeling." .
+map:m_dataclass a map:Mapping ; map:sourceConcept sfdc:DataClassification ;
+    map:targetConstruct saas:DataClassification ;
+    map:fidelity "full" ; map:docSection "2.4" ; map:note "Field classification (PII/GDPR/HIPAA) → first-class DataClassification via classifiedAs." .
+map:m_fieldhistory a map:Mapping ; map:sourceConcept sfdc:FieldHistory ;
+    map:targetConstruct saas:RetentionRule , saas:BackupPolicy ;
+    map:fidelity "partial" ; map:docSection "2.12" ; map:note "Retention modeled; per-field {Object}History rows not." .
+map:m_relationship a map:Mapping ; map:sourceConcept sfdc:Relationship ;
+    map:targetConstruct saas:LogicalDataModel ;
+    map:fidelity "partial" ; map:docSection "2.5" ; map:note "Entity relations modeled; lookup/master-detail cascade + sharing-inheritance taxonomy not." .
+map:m_polymorphic a map:Mapping ; map:sourceConcept sfdc:PolymorphicLookup ;
+    map:fidelity "gap" ; map:docSection "2.5" ; map:note "No multi-target relationship typing (WhatId/WhoId). Document's named fidelity stress point." .
+map:m_systemfields a map:Mapping ; map:sourceConcept sfdc:SystemFields ;
+    map:targetConstruct saas:Team ;
+    map:fidelity "partial" ; map:docSection "2.14" ; map:note "ownedBy Team approximates ownership; per-record OwnerId-driven sharing not representable." .
+
+### --- Workflow ---
+map:m_flow a map:Mapping ; map:sourceConcept sfdc:Flow ;
+    map:targetConstruct saas:Workflow , saas:WorkflowStep , saas:Task ;
+    map:fidelity "full" ; map:docSection "3.2" ; map:note "Directed step graph with nextStep + hasTask; triggeredByEvent." .
+map:m_flowdecision a map:Mapping ; map:sourceConcept sfdc:FlowDecision ;
+    map:targetConstruct saas:DecisionRule ;
+    map:fidelity "full" ; map:docSection "3.2" ; map:note "Branch logic → usesRule DecisionRule." .
+map:m_flowaction a map:Mapping ; map:sourceConcept sfdc:FlowAction ;
+    map:targetConstruct saas:Task , saas:Function ;
+    map:fidelity "full" ; map:docSection "3.2" ; map:note "CRUD/action nodes → Task / Function." .
+map:m_flowfault a map:Mapping ; map:sourceConcept sfdc:FlowFault ;
+    map:targetConstruct saas:ExceptionPath ;
+    map:fidelity "full" ; map:docSection "3.2" ; map:note "Fault path → hasExceptionPath ExceptionPath." .
+map:m_flowwait a map:Mapping ; map:sourceConcept sfdc:FlowWait ;
+    map:targetConstruct saas:State , saas:Transition ;
+    map:fidelity "partial" ; map:docSection "3.2" ; map:note "Suspended-state-across-transactions not explicit." .
+map:m_approval a map:Mapping ; map:sourceConcept sfdc:ApprovalProcess ;
+    map:targetConstruct saas:StateMachine , saas:Workflow , saas:Policy ;
+    map:fidelity "partial" ; map:docSection "3.3" ; map:note "Multi-step routing partial; record-lock/recall/parallel-approver not first-class." .
+map:m_apextrigger a map:Mapping ; map:sourceConcept sfdc:ApexTrigger ;
+    map:targetConstruct saas:Function , saas:Task ;
+    map:fidelity "partial" ; map:docSection "3.4" ; map:note "Code-as-element; opaque procedural semantics still the boundary." .
+map:m_workflowrule a map:Mapping ; map:sourceConcept sfdc:WorkflowRule ;
+    map:targetConstruct saas:Workflow ;
+    map:fidelity "full" ; map:docSection "3.5" ; map:note "Legacy rule → event-triggered Workflow." .
+map:m_objectrules a map:Mapping ; map:sourceConcept sfdc:ObjectRules ;
+    map:targetConstruct saas:Workflow , saas:DecisionRule , saas:Job ;
+    map:fidelity "partial" ; map:docSection "3.6" ; map:note "Assignment/auto-response map; time-based escalation lacks native temporal trigger." .
+map:m_async a map:Mapping ; map:sourceConcept sfdc:AsyncExecution ;
+    map:targetConstruct saas:Job , saas:Function , saas:Queue ;
+    map:fidelity "full" ; map:docSection "3.7" ; map:note "future/queueable/batch/schedule → Job/Function/Queue." .
+map:m_platformevent a map:Mapping ; map:sourceConcept sfdc:PlatformEvent ;
+    map:targetConstruct saas:EventChannel , saas:EventType , saas:Event ;
+    map:fidelity "full" ; map:docSection "3.7/5.7" ; map:note "publishesEvent/subscribesTo EventType; Event instanceOfEventType." .
+map:m_cdc a map:Mapping ; map:sourceConcept sfdc:ChangeDataCapture ;
+    map:targetConstruct saas:EventChannel , saas:EventType ;
+    map:fidelity "partial" ; map:docSection "3.7/6.4" ; map:note "Auto-emission + retention/replay not modeled." .
+map:m_stagemachine a map:Mapping ; map:sourceConcept sfdc:StageMachine ;
+    map:targetConstruct saas:StateMachine , saas:State , saas:Transition ;
+    map:fidelity "full" ; map:docSection "3/8.4/9.1" ; map:note "BusinessEntity hasStateMachine — Opportunity Stage, Case/Lead Status, Order, Knowledge lifecycle map natively." .
+map:m_orderofops a map:Mapping ; map:sourceConcept sfdc:OrderOfOperations ;
+    map:targetConstruct saas:Workflow ;
+    map:fidelity "gap" ; map:docSection "3.8" ; map:note "TOP RISK. No deterministic global save-pipeline with recursion re-entry / cross-object cascade / in-txn-vs-post-commit boundary." .
+map:m_criteria a map:Mapping ; map:sourceConcept sfdc:Criteria ;
+    map:targetConstruct saas:DecisionRule ;
+    map:fidelity "partial" ; map:docSection "3/7.1" ; map:note "Labeled predicate; no formula-grade evaluable expression." .
+
+### --- Policy ---
+map:m_validationrule a map:Mapping ; map:sourceConcept sfdc:ValidationRule ;
+    map:targetConstruct saas:Policy , saas:DecisionRule , saas:GovernanceBinding ;
+    map:fidelity "partial" ; map:docSection "4.12" ; map:note "errorConditionFormula lacks an expression grammar." .
+map:m_profilepermset a map:Mapping ; map:sourceConcept sfdc:ProfilePermSet ;
+    map:targetConstruct saas:UserRole , saas:Permission , saas:Entitlement ;
+    map:fidelity "partial" ; map:docSection "4.3/4.4" ; map:note "assignedPermission models grants; additive-union + PSG mute not explicit." .
+map:m_owd a map:Mapping ; map:sourceConcept sfdc:OWD ;
+    map:targetConstruct saas:Policy , saas:SecurityControl ;
+    map:fidelity "partial" ; map:docSection "4.2" ; map:note "No per-entity record-access baseline construct." .
+map:m_rolehierarchy a map:Mapping ; map:sourceConcept sfdc:RoleHierarchy ;
+    map:targetConstruct saas:UserRole ;
+    map:fidelity "gap" ; map:docSection "4.5" ; map:note "UserRole is flat — no parent-role hierarchy / upward visibility." .
+map:m_sharingrule a map:Mapping ; map:sourceConcept sfdc:SharingRule ;
+    map:targetConstruct saas:Policy , saas:GovernanceBinding ;
+    map:fidelity "gap" ; map:docSection "4.6" ; map:note "No source-set→target-set record grant." .
+map:m_team a map:Mapping ; map:sourceConcept sfdc:Team ;
+    map:targetConstruct saas:Team ;
+    map:fidelity "partial" ; map:docSection "4.8" ; map:note "Team exists; per-record team role + access level partial." .
+map:m_manualapex a map:Mapping ; map:sourceConcept sfdc:ManualApexShare ;
+    map:fidelity "gap" ; map:docSection "4.7" ; map:note "No per-record *Share rows / RowCause." .
+map:m_implicit a map:Mapping ; map:sourceConcept sfdc:ImplicitSharing ;
+    map:fidelity "gap" ; map:docSection "4.9" ; map:note "Parent/child/portal implicit shares not modeled." .
+map:m_restriction a map:Mapping ; map:sourceConcept sfdc:RestrictionRule ;
+    map:targetConstruct saas:Policy ;
+    map:fidelity "partial" ; map:docSection "4.10" ; map:note "Subtractive intent expressible; ∩-after-additive composition not." .
+map:m_fls a map:Mapping ; map:sourceConcept sfdc:FLS ;
+    map:targetConstruct saas:Permission , saas:DataClassification ;
+    map:fidelity "partial" ; map:docSection "4.11" ; map:note "Field-grain access approximated; with/without/inherited sharing code modes absent." .
+map:m_loginpolicy a map:Mapping ; map:sourceConcept sfdc:LoginPolicy ;
+    map:targetConstruct saas:AuthenticationMethod , saas:SecurityControl , saas:Policy ;
+    map:fidelity "full" ; map:docSection "4.14/4.15" ; map:note "OAuth/SAML/MFA/session policies → AuthenticationMethod + SecurityControl." .
+map:m_policybinding a map:Mapping ; map:sourceConcept sfdc:PolicyBinding ;
+    map:targetConstruct saas:GovernanceBinding ;
+    map:fidelity "full" ; map:docSection "4" ; map:note "governsEntity/governsProcess — clean policy attach point." .
+map:m_effectiveaccess a map:Mapping ; map:sourceConcept sfdc:EffectiveAccess ;
+    map:targetConstruct saas:UserRole , saas:Permission , saas:Policy , saas:SecurityControl ;
+    map:fidelity "partial" ; map:docSection "4.17" ; map:note "Vocabulary present; emergent additive∩subtractive composition algorithm not encoded." .
+
+### --- Tool ---
+map:m_toolprimitive a map:Mapping ; map:sourceConcept sfdc:ToolPrimitive ;
+    map:targetConstruct saas:APIEndpoint , saas:UserAction , saas:Function ;
+    map:fidelity "partial" ; map:docSection "5" ; map:note "Callable surfaces have homes; unified tool model partial." .
+map:m_crud a map:Mapping ; map:sourceConcept sfdc:SObjectCRUD ;
+    map:targetConstruct saas:APIEndpoint ;
+    map:fidelity "full" ; map:docSection "5.1" ; map:note "CRUD API → APIEndpoint hasHttpMethod." .
+map:m_invocable a map:Mapping ; map:sourceConcept sfdc:InvocableMethod ;
+    map:targetConstruct saas:Function , saas:APIEndpoint ;
+    map:fidelity "full" ; map:docSection "5.2/5.3" ; map:note "Invocable method / Apex REST → Function / APIEndpoint." .
+map:m_externalservice a map:Mapping ; map:sourceConcept sfdc:ExternalService ;
+    map:targetConstruct saas:Integration , saas:APIEndpoint ;
+    map:fidelity "full" ; map:docSection "5.4" ; map:note "OpenAPI op → Integration + APIEndpoint." .
+map:m_quickaction a map:Mapping ; map:sourceConcept sfdc:QuickAction ;
+    map:targetConstruct saas:UserAction ;
+    map:fidelity "full" ; map:docSection "5.5" ; map:note "supportsAction UserAction." .
+map:m_outboundmsg a map:Mapping ; map:sourceConcept sfdc:OutboundMessage ;
+    map:targetConstruct saas:Integration , saas:EventChannel ;
+    map:fidelity "partial" ; map:docSection "5.6" ; map:note "Retry/backoff lost." .
+map:m_inboundaction a map:Mapping ; map:sourceConcept sfdc:InboundActionSurface ;
+    map:targetConstruct saas:APIEndpoint , saas:Channel ;
+    map:fidelity "full" ; map:docSection "5.8/6.6" ; map:note "Web-to-Lead/Case, Email Services, Sites → APIEndpoint / Channel." .
+map:m_sideeffects a map:Mapping ; map:sourceConcept sfdc:SideEffectTaxonomy ;
+    map:fidelity "gap" ; map:docSection "5.10/5.11/5.12" ; map:note "No side-effect class / transaction-participation / idempotency attributes." .
+
+### --- Integration ---
+map:m_inboundapi a map:Mapping ; map:sourceConcept sfdc:InboundAPI ;
+    map:targetConstruct saas:APIEndpoint ;
+    map:fidelity "full" ; map:docSection "6.1" ; map:note "Inbound API surface first-class (hasHttpMethod)." .
+map:m_authsurface a map:Mapping ; map:sourceConcept sfdc:AuthSurface ;
+    map:targetConstruct saas:AuthenticationMethod , saas:ServiceAccount ;
+    map:fidelity "full" ; map:docSection "6.2" ; map:note "OAuth/SAML/JWT/API-key + Connected App → AuthenticationMethod + ServiceAccount." .
+map:m_namedcredential a map:Mapping ; map:sourceConcept sfdc:NamedCredential ;
+    map:targetConstruct saas:AuthenticationMethod , saas:Secret , saas:Key ;
+    map:fidelity "full" ; map:docSection "6.3" ; map:note "Credential abstraction → AuthenticationMethod + Secret/Key." .
+map:m_outboundcallout a map:Mapping ; map:sourceConcept sfdc:OutboundCallout ;
+    map:targetConstruct saas:Integration , saas:ExternalDependency ;
+    map:fidelity "full" ; map:docSection "6.3" ; map:note "Apex callouts / External Services → Integration + ExternalDependency." .
+map:m_streaming a map:Mapping ; map:sourceConcept sfdc:Streaming ;
+    map:targetConstruct saas:EventChannel , saas:EventType , saas:MessageTopic ;
+    map:fidelity "full" ; map:docSection "6.4" ; map:note "Platform Events / Pub-Sub map; CDC retention/replay partial." .
+map:m_batchetl a map:Mapping ; map:sourceConcept sfdc:BatchETL ;
+    map:targetConstruct saas:Job , saas:Integration , saas:DataStore ;
+    map:fidelity "full" ; map:docSection "6.5" ; map:note "Data Loader / Heroku Connect / iPaaS → Job + Integration + DataStore." .
+
+### --- Cross-cutting ---
+map:m_formula a map:Mapping ; map:sourceConcept sfdc:FormulaLanguage ;
+    map:targetConstruct saas:DecisionRule ;
+    map:fidelity "gap" ; map:docSection "7.1" ; map:note "150+ functions, 3-valued logic, coercion, $globals — no expression/function grammar at architecture grain." .
+map:m_soql a map:Mapping ; map:sourceConcept sfdc:SOQL ;
+    map:fidelity "gap" ; map:docSection "7.2" ; map:note "No query language." .
+map:m_sosl a map:Mapping ; map:sourceConcept sfdc:SOSL ;
+    map:fidelity "gap" ; map:docSection "7.3" ; map:note "No text-search language." .
+map:m_apexsemantics a map:Mapping ; map:sourceConcept sfdc:ApexSemantics ;
+    map:targetConstruct saas:Function , saas:Task , saas:PerformanceConstraint ;
+    map:fidelity "partial" ; map:docSection "7.4" ; map:note "Code-as-element; sharing-ctx/governor/dynamic-SOQL semantics not." .
+map:m_lightningui a map:Mapping ; map:sourceConcept sfdc:LightningUI ;
+    map:targetConstruct saas:UIScreen , saas:UIComponent , saas:UserAction , saas:InteractionFlow , saas:Channel ;
+    map:fidelity "full" ; map:docSection "7.5" ; map:note "Page→UIScreen, component→UIComponent, list view→UIScreen, Path→InteractionFlow/StateMachine." .
+map:m_i18n a map:Mapping ; map:sourceConcept sfdc:I18n ;
+    map:fidelity "gap" ; map:docSection "7.6" ; map:note "No locale/timezone/translation construct." .
+
+### --- Cloud spines ---
+map:m_leadconversion a map:Mapping ; map:sourceConcept sfdc:LeadConversion ;
+    map:targetConstruct saas:Workflow , saas:Transition ;
+    map:fidelity "partial" ; map:docSection "8.2" ; map:note "Atomic multi-entity transactional op not first-class; field-mapping/campaign-migration lost." .
+map:m_forecasting a map:Mapping ; map:sourceConcept sfdc:Forecasting ;
+    map:targetConstruct saas:KPI ;
+    map:fidelity "partial" ; map:docSection "8.4" ; map:note "tracksKPI approximates; adjustment/hierarchy rollup not." .
+map:m_rollup a map:Mapping ; map:sourceConcept sfdc:Rollup ;
+    map:fidelity "gap" ; map:docSection "8.6" ; map:note "No aggregate-field construct." .
+map:m_editions a map:Mapping ; map:sourceConcept sfdc:Editions ;
+    map:targetConstruct saas:SubscriptionPlan , saas:PlanTier , saas:Entitlement ;
+    map:fidelity "full" ; map:docSection "1.3/8" ; map:note "Editions/licenses → SubscriptionPlan + PlanTier + Entitlement (hasEntitlement)." .
+map:m_entitlement a map:Mapping ; map:sourceConcept sfdc:EntitlementProcess ;
+    map:targetConstruct saas:Entitlement , saas:SLA , saas:SLO , saas:PerformanceConstraint ;
+    map:fidelity "partial" ; map:docSection "9.2" ; map:note "SLA/SLO layer maps; business-hours milestone arithmetic not." .
+map:m_knowledge a map:Mapping ; map:sourceConcept sfdc:Knowledge ;
+    map:targetConstruct saas:BusinessEntity , saas:StateMachine , saas:Channel ;
+    map:fidelity "partial" ; map:docSection "9.3" ; map:note "Draft/Published/Archived → StateMachine; versioning construct absent." .
+map:m_omnichannel a map:Mapping ; map:sourceConcept sfdc:OmniChannel ;
+    map:targetConstruct saas:Workflow , saas:Queue , saas:Channel , saas:Task , saas:DecisionRule ;
+    map:fidelity "partial" ; map:docSection "9.4" ; map:note "Routing engine state (presence/capacity/skill/AgentWork) partial." .
+
+### --- Reverse (target-native) ---
+map:m_ailayer a map:Mapping ; map:sourceConcept sfdc:AILayer ;
+    map:targetConstruct saas:AIAgent , saas:SoftwareAgent ;
+    map:fidelity "none-reverse" ; map:docSection "0" ; map:note "AIAgent target-native; Einstein/Agentforce/Data Cloud OUT OF SCOPE in Phase 0." .
+map:m_infra a map:Mapping ; map:sourceConcept sfdc:InfraAbstracted ;
+    map:targetConstruct saas:Region , saas:Cluster , saas:Pod , saas:Container , saas:VirtualMachine , saas:LoadBalancer , saas:CDN , saas:WAF , saas:Gateway , saas:NetworkZone , saas:StorageVolume ;
+    map:fidelity "none-reverse" ; map:docSection "1.1" ; map:note "Salesforce abstracts infra away; the entire Infrastructure domain has no Phase-0 source and must be populated target-side." .
+map:m_ops a map:Mapping ; map:sourceConcept sfdc:OpsAbstracted ;
+    map:targetConstruct saas:MonitoringService , saas:LogPipeline , saas:TraceSystem , saas:Risk , saas:Threat , saas:Vulnerability , saas:DisasterRecoveryProfile , saas:ResiliencePattern ;
+    map:fidelity "none-reverse" ; map:docSection "n/a" ; map:note "Observability + risk + DR are target-runtime operational concerns, uncharacterized in Phase 0." .

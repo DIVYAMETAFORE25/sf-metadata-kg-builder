@@ -6,6 +6,7 @@ import {
   Settings,
   Plus,
   Lock,
+  Share2,
   type LucideIcon,
 } from "lucide-react";
 import { PIPELINE_STAGES } from "@/lib/pipeline";
@@ -85,6 +86,13 @@ export default function Sidebar() {
             locked={!stage.implemented}
           />
         ))}
+
+        <div className="px-3 pb-1 pt-4">
+          <span className="eyebrow text-[9px] font-semibold text-gray-400">
+            Reference
+          </span>
+        </div>
+        <NavItem to="/ontology" icon={Share2} label="Graph Ontology" />
       </nav>
 
       <div className="space-y-1 border-t border-gray-200 px-3 py-3">

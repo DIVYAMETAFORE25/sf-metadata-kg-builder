@@ -1,0 +1,121 @@
+id,account_id,name,amount,stage,close_date,probability,type,lead_source,needs_vp_approval,approval_status
+OPP001,ACC001,Infosys — Lucknow corporate rides,15000000,Negotiation,2027-04-28,70,New Business,Referral,true,Pending
+OPP002,ACC002,Tata — Hyderabad corporate rides,5217770,Qualification,2027-01-15,27,Renewal,Inbound,false,Not Required
+OPP003,ACC003,Wipro — Ranchi corporate rides,6637284,Proposal,2027-05-27,58,Upsell,Event,false,Not Required
+OPP004,ACC004,HCL — Pune corporate rides,7691135,Negotiation,2027-02-19,77,New Business,Outbound,false,Not Required
+OPP005,ACC005,Tech — Noida corporate rides,22000000,Closed Won,2025-09-26,100,Renewal,Referral,true,Approved
+OPP006,ACC006,Reliance — Coimbatore corporate rides,7402401,Closed Lost,2025-10-18,0,Upsell,Inbound,false,Not Required
+OPP007,ACC007,Mahindra — Patna corporate rides,6644280,Prospecting,2026-10-28,12,New Business,Event,false,Not Required
+OPP008,ACC008,Larsen — Ahmedabad corporate rides,3524269,Qualification,2027-06-26,26,Renewal,Outbound,false,Not Required
+OPP009,ACC009,Tata — Gurgaon corporate rides,53352128,Proposal,2027-07-07,57,Upsell,Referral,true,Pending
+OPP010,ACC010,Bajaj — Kochi corporate rides,4606298,Negotiation,2026-09-28,66,New Business,Inbound,false,Not Required
+OPP011,ACC011,HDFC — Guwahati corporate rides,9623504,Closed Won,2026-01-17,100,Renewal,Event,false,Not Required
+OPP012,ACC012,ICICI — Mumbai corporate rides,3186548,Closed Lost,2026-02-28,0,Upsell,Outbound,false,Not Required
+OPP013,ACC013,State — Noida corporate rides,41532273,Prospecting,2026-09-21,14,New Business,Referral,true,Approved
+OPP014,ACC014,Axis — Mysore corporate rides,1737370,Qualification,2027-06-19,37,Renewal,Inbound,false,Not Required
+OPP015,ACC015,Kotak — Bhubaneswar corporate rides,3623709,Proposal,2026-11-09,41,Upsell,Event,false,Not Required
+OPP016,ACC016,Sun — Nashik corporate rides,2414794,Negotiation,2027-04-01,69,New Business,Outbound,false,Not Required
+OPP017,ACC017,Dr — Gurgaon corporate rides,27948946,Closed Won,2025-07-16,100,Renewal,Referral,true,Approved
+OPP018,ACC018,Cipla — Bangalore corporate rides,3221135,Closed Lost,2026-06-01,0,Upsell,Inbound,false,Not Required
+OPP019,ACC019,Biocon — Guwahati corporate rides,9375173,Prospecting,2027-02-22,19,New Business,Event,false,Not Required
+OPP020,ACC020,Lupin — Nashik corporate rides,7216097,Qualification,2026-09-24,21,Renewal,Outbound,false,Not Required
+OPP021,ACC021,Flipkart — Gurgaon corporate rides,44887075,Proposal,2026-08-19,42,Upsell,Referral,true,Approved
+OPP022,ACC022,Reliance — Mysore corporate rides,8222755,Negotiation,2027-02-28,62,New Business,Inbound,false,Not Required
+OPP023,ACC023,Avenue — Bhubaneswar corporate rides,2399411,Closed Won,2026-03-22,100,Renewal,Event,false,Not Required
+OPP024,ACC024,Trent — Mumbai corporate rides,6597514,Closed Lost,2026-04-25,0,Upsell,Outbound,false,Not Required
+OPP025,ACC025,Nykaa — Lucknow corporate rides,26898299,Prospecting,2027-01-21,12,New Business,Referral,true,Rejected
+OPP026,ACC026,Zomato — Coimbatore corporate rides,7881684,Qualification,2027-02-07,34,Renewal,Inbound,false,Not Required
+OPP027,ACC027,Swiggy — Kolkata corporate rides,6488757,Proposal,2027-04-19,53,Upsell,Event,false,Not Required
+OPP028,ACC028,Paytm — Nashik corporate rides,6623430,Negotiation,2027-04-09,79,New Business,Outbound,false,Not Required
+OPP029,ACC029,PhonePe — Noida corporate rides,19083974,Closed Won,2025-07-30,100,Renewal,Referral,true,Approved
+OPP030,ACC030,Razorpay — Hyderabad corporate rides,4986102,Closed Lost,2025-07-22,0,Upsell,Inbound,false,Not Required
+OPP031,ACC031,Ola — Ranchi corporate rides,5940025,Prospecting,2027-05-26,7,New Business,Event,false,Not Required
+OPP032,ACC032,Maruti — Pune corporate rides,4134980,Qualification,2026-10-22,25,Renewal,Outbound,false,Not Required
+OPP033,ACC033,Asian — Gurgaon corporate rides,21075036,Proposal,2026-06-23,53,Upsell,Referral,true,Pending
+OPP034,ACC034,Hindustan — Chennai corporate rides,9058197,Negotiation,2027-06-09,79,New Business,Inbound,false,Not Required
+OPP035,ACC035,ITC — Ranchi corporate rides,9383823,Closed Won,2026-01-09,100,Renewal,Event,false,Not Required
+OPP036,ACC036,Britannia — Mumbai corporate rides,5383526,Closed Lost,2026-01-11,0,Upsell,Outbound,false,Not Required
+OPP037,ACC037,Adani — Jaipur corporate rides,71939053,Prospecting,2027-06-08,12,New Business,Referral,true,Pending
+OPP038,ACC038,JSW — Coimbatore corporate rides,5938490,Qualification,2027-05-08,38,Renewal,Inbound,false,Not Required
+OPP039,ACC039,UltraTech — Bhubaneswar corporate rides,4818855,Proposal,2027-01-25,43,Upsell,Event,false,Not Required
+OPP040,ACC040,Bharti — Surat corporate rides,5271676,Negotiation,2027-05-19,64,New Business,Outbound,false,Not Required
+OPP041,ACC041,Infosys — Delhi corporate rides,46652586,Closed Won,2026-03-27,100,Renewal,Referral,true,Approved
+OPP042,ACC042,Tata — Hyderabad corporate rides,2500560,Closed Lost,2026-03-15,0,Upsell,Inbound,false,Not Required
+OPP043,ACC043,Wipro — Kolkata corporate rides,6342082,Prospecting,2027-02-01,8,New Business,Event,false,Not Required
+OPP044,ACC044,HCL — Pune corporate rides,9363447,Qualification,2027-06-09,29,Renewal,Outbound,false,Not Required
+OPP045,ACC045,Tech — Noida corporate rides,65023778,Proposal,2027-03-05,57,Upsell,Referral,true,Approved
+OPP046,ACC046,Reliance — Kochi corporate rides,9784509,Negotiation,2027-02-01,62,New Business,Inbound,false,Not Required
+OPP047,ACC047,Mahindra — Patna corporate rides,2168752,Closed Won,2025-10-29,100,Renewal,Event,false,Not Required
+OPP048,ACC048,Larsen — Nashik corporate rides,5700476,Closed Lost,2026-05-25,0,Upsell,Outbound,false,Not Required
+OPP049,ACC049,Tata — Lucknow corporate rides,41725714,Prospecting,2027-04-12,5,New Business,Referral,true,Rejected
+OPP050,ACC050,Bajaj — Hyderabad corporate rides,6021644,Qualification,2027-04-13,21,Renewal,Inbound,false,Not Required
+OPP051,ACC051,HDFC — Bhubaneswar corporate rides,4439212,Proposal,2027-02-17,56,Upsell,Event,false,Not Required
+OPP052,ACC052,ICICI — Mumbai corporate rides,8919378,Negotiation,2026-11-11,65,New Business,Outbound,false,Not Required
+OPP053,ACC053,State — Lucknow corporate rides,69503492,Closed Won,2025-07-17,100,Renewal,Referral,true,Approved
+OPP054,ACC054,Axis — Hyderabad corporate rides,3030793,Closed Lost,2025-10-10,0,Upsell,Inbound,false,Not Required
+OPP055,ACC055,Kotak — Bhubaneswar corporate rides,8350944,Prospecting,2026-12-09,15,New Business,Event,false,Not Required
+OPP056,ACC056,Sun — Mumbai corporate rides,3254894,Qualification,2026-09-12,30,Renewal,Outbound,false,Not Required
+OPP057,ACC057,Dr — Jaipur corporate rides,66250068,Proposal,2027-03-02,49,Upsell,Referral,true,Rejected
+OPP058,ACC058,Cipla — Chennai corporate rides,8218473,Negotiation,2027-07-16,77,New Business,Inbound,false,Not Required
+OPP059,ACC059,Biocon — Guwahati corporate rides,2115675,Closed Won,2025-10-18,100,Renewal,Event,false,Not Required
+OPP060,ACC060,Lupin — Surat corporate rides,6776722,Closed Lost,2026-01-29,0,Upsell,Outbound,false,Not Required
+OPP061,ACC061,Flipkart — Noida corporate rides,26558733,Prospecting,2027-03-12,5,New Business,Referral,true,Approved
+OPP062,ACC062,Reliance — Bangalore corporate rides,9250676,Qualification,2027-01-19,21,Renewal,Inbound,false,Not Required
+OPP063,ACC063,Avenue — Kolkata corporate rides,4647112,Proposal,2027-03-14,51,Upsell,Event,false,Not Required
+OPP064,ACC064,Trent — Pune corporate rides,9863326,Negotiation,2027-05-08,74,New Business,Outbound,false,Not Required
+OPP065,ACC065,Nykaa — Noida corporate rides,17927215,Closed Won,2026-02-23,100,Renewal,Referral,true,Approved
+OPP066,ACC066,Zomato — Bangalore corporate rides,3698037,Closed Lost,2026-01-11,0,Upsell,Inbound,false,Not Required
+OPP067,ACC067,Swiggy — Ranchi corporate rides,9632114,Prospecting,2026-08-23,5,New Business,Event,false,Not Required
+OPP068,ACC068,Paytm — Ahmedabad corporate rides,5514745,Qualification,2027-06-20,25,Renewal,Outbound,false,Not Required
+OPP069,ACC069,PhonePe — Noida corporate rides,52708177,Proposal,2026-06-29,57,Upsell,Referral,true,Rejected
+OPP070,ACC070,Razorpay — Mysore corporate rides,8344947,Negotiation,2026-08-08,67,New Business,Inbound,false,Not Required
+OPP071,ACC071,Ola — Kolkata corporate rides,3403561,Closed Won,2025-10-14,100,Renewal,Event,false,Not Required
+OPP072,ACC072,Maruti — Nashik corporate rides,4083206,Closed Lost,2025-09-25,0,Upsell,Outbound,false,Not Required
+OPP073,ACC073,Asian — Chandigarh corporate rides,79299645,Prospecting,2026-11-08,18,New Business,Referral,true,Rejected
+OPP074,ACC074,Hindustan — Mysore corporate rides,9594999,Qualification,2027-02-18,27,Renewal,Inbound,false,Not Required
+OPP075,ACC075,ITC — Kolkata corporate rides,9163605,Proposal,2027-03-31,44,Upsell,Event,false,Not Required
+OPP076,ACC076,Britannia — Mumbai corporate rides,7935505,Negotiation,2026-09-27,79,New Business,Outbound,false,Not Required
+OPP077,ACC077,Adani — Lucknow corporate rides,79214937,Closed Won,2026-03-30,100,Renewal,Referral,true,Approved
+OPP078,ACC078,JSW — Bangalore corporate rides,6134662,Closed Lost,2025-11-07,0,Upsell,Inbound,false,Not Required
+OPP079,ACC079,UltraTech — Kolkata corporate rides,5982413,Prospecting,2026-06-23,14,New Business,Event,false,Not Required
+OPP080,ACC080,Bharti — Pune corporate rides,6508935,Qualification,2027-04-18,38,Renewal,Outbound,false,Not Required
+OPP081,ACC081,Infosys — Delhi corporate rides,76718414,Proposal,2027-02-05,57,Upsell,Referral,true,Pending
+OPP082,ACC082,Tata — Bangalore corporate rides,9625900,Negotiation,2026-12-15,70,New Business,Inbound,false,Not Required
+OPP083,ACC083,Wipro — Bhubaneswar corporate rides,7828534,Closed Won,2025-10-17,100,Renewal,Event,false,Not Required
+OPP084,ACC084,HCL — Nashik corporate rides,4665061,Closed Lost,2026-02-05,0,Upsell,Outbound,false,Not Required
+OPP085,ACC085,Tech — Noida corporate rides,42348220,Prospecting,2026-07-14,15,New Business,Referral,true,Approved
+OPP086,ACC086,Reliance — Kochi corporate rides,9435224,Qualification,2027-06-18,32,Renewal,Inbound,false,Not Required
+OPP087,ACC087,Mahindra — Guwahati corporate rides,7977326,Proposal,2027-05-27,60,Upsell,Event,false,Not Required
+OPP088,ACC088,Larsen — Pune corporate rides,4051903,Negotiation,2027-03-02,61,New Business,Outbound,false,Not Required
+OPP089,ACC089,Tata — Delhi corporate rides,27944487,Closed Won,2025-09-23,100,Renewal,Referral,true,Approved
+OPP090,ACC090,Bajaj — Mysore corporate rides,3183838,Closed Lost,2025-10-25,0,Upsell,Inbound,false,Not Required
+OPP091,ACC091,HDFC — Guwahati corporate rides,9165981,Prospecting,2026-06-29,9,New Business,Event,false,Not Required
+OPP092,ACC092,ICICI — Surat corporate rides,8378299,Qualification,2027-05-23,24,Renewal,Outbound,false,Not Required
+OPP093,ACC093,State — Chandigarh corporate rides,21043277,Proposal,2026-11-04,50,Upsell,Referral,true,Approved
+OPP094,ACC094,Axis — Hyderabad corporate rides,8168663,Negotiation,2027-05-20,62,New Business,Inbound,false,Not Required
+OPP095,ACC095,Kotak — Ranchi corporate rides,7012415,Closed Won,2025-06-27,100,Renewal,Event,false,Not Required
+OPP096,ACC096,Sun — Mumbai corporate rides,6812692,Closed Lost,2025-07-22,0,Upsell,Outbound,false,Not Required
+OPP097,ACC097,Dr — Gurgaon corporate rides,15818295,Prospecting,2026-07-27,12,New Business,Referral,true,Rejected
+OPP098,ACC098,Cipla — Kochi corporate rides,6321419,Qualification,2026-10-16,22,Renewal,Inbound,false,Not Required
+OPP099,ACC099,Biocon — Patna corporate rides,8780833,Proposal,2026-08-11,60,Upsell,Event,false,Not Required
+OPP100,ACC100,Lupin — Mumbai corporate rides,3186231,Negotiation,2027-02-04,65,New Business,Outbound,false,Not Required
+OPP101,ACC101,Flipkart — Chandigarh corporate rides,51193656,Closed Won,2026-05-24,100,Renewal,Referral,true,Approved
+OPP102,ACC102,Reliance — Kochi corporate rides,6942103,Closed Lost,2026-05-10,0,Upsell,Inbound,false,Not Required
+OPP103,ACC103,Avenue — Bhubaneswar corporate rides,7514016,Prospecting,2026-12-30,18,New Business,Event,false,Not Required
+OPP104,ACC104,Trent — Nashik corporate rides,3942255,Qualification,2026-10-25,36,Renewal,Outbound,false,Not Required
+OPP105,ACC105,Nykaa — Noida corporate rides,66304649,Proposal,2027-06-06,45,Upsell,Referral,true,Rejected
+OPP106,ACC106,Zomato — Bangalore corporate rides,4351852,Negotiation,2026-09-19,62,New Business,Inbound,false,Not Required
+OPP107,ACC107,Swiggy — Kolkata corporate rides,7918028,Closed Won,2025-07-25,100,Renewal,Event,false,Not Required
+OPP108,ACC108,Paytm — Nashik corporate rides,9849470,Closed Lost,2025-08-13,0,Upsell,Outbound,false,Not Required
+OPP109,ACC109,PhonePe — Noida corporate rides,42163805,Prospecting,2027-05-14,13,New Business,Referral,true,Approved
+OPP110,ACC110,Razorpay — Hyderabad corporate rides,9210313,Qualification,2026-10-30,20,Renewal,Inbound,false,Not Required
+OPP111,ACC001,Infosys — Lucknow corporate rides,9305654,Proposal,2026-11-16,57,Upsell,Event,false,Not Required
+OPP112,ACC002,Tata — Hyderabad corporate rides,4150391,Negotiation,2026-07-29,74,New Business,Outbound,false,Not Required
+OPP113,ACC003,Wipro — Ranchi corporate rides,57381032,Closed Won,2025-08-11,100,Renewal,Referral,true,Approved
+OPP114,ACC004,HCL — Pune corporate rides,8618722,Closed Lost,2025-06-19,0,Upsell,Inbound,false,Not Required
+OPP115,ACC005,Tech — Noida corporate rides,9164433,Prospecting,2026-11-23,11,New Business,Event,false,Not Required
+OPP116,ACC006,Reliance — Coimbatore corporate rides,7954081,Qualification,2027-02-24,23,Renewal,Outbound,false,Not Required
+OPP117,ACC007,Mahindra — Patna corporate rides,42837210,Proposal,2027-04-10,51,Upsell,Referral,true,Approved
+OPP118,ACC008,Larsen — Ahmedabad corporate rides,6463914,Negotiation,2027-06-15,69,New Business,Inbound,false,Not Required
+OPP119,ACC009,Tata — Gurgaon corporate rides,1868085,Closed Won,2025-07-05,100,Renewal,Event,false,Not Required
+OPP120,ACC010,Bajaj — Kochi corporate rides,6105016,Closed Lost,2026-06-03,0,Upsell,Outbound,false,Not Required

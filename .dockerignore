@@ -11,3 +11,7 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 README.md
+# Never bake secrets into the image / build context.
+.env
+.env.*
+!.env.example

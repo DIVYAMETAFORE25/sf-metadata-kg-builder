@@ -7,7 +7,7 @@ services:
     image: sf-metadata-kg-builder:latest
     container_name: sf-metadata-kg-builder
     ports:
-      - "8080:80"
+      - "8090:80"
     depends_on:
       - api
     restart: unless-stopped

@@ -6,11 +6,14 @@
   "description": "Metafore - Salesforce Metadata to Knowledge Graph pipeline. Stage 1: Metadata Parser.",
   "scripts": {
     "dev": "vite --host",
+    "server": "node server/index.mjs",
+    "dev:all": "concurrently -k -n vite,agent \"npm:dev\" \"npm:server\"",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
     "fast-xml-parser": "^4.5.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.460.0",
@@ -20,6 +23,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
+    "concurrently": "^9.1.0",
     "@types/node": "^22.19.20",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

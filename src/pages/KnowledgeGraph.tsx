@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Brain,
   Info,
+  Share2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, EmptyState, StatTile } from "@/components/ui";
@@ -29,6 +30,7 @@ import {
   type NodeTypeId,
   type LlmRelationship,
 } from "@/lib/graph";
+import { buildGraphWithOntologyBlueprint } from "@/lib/ontology-import";
 import { enrichGraph, getLlmStatus, type LlmStatus } from "@/lib/llm/client";
 
 const FILTER_OPTIONS: { id: NodeTypeId; key: keyof BuildGraphOptions }[] = [
@@ -45,7 +47,7 @@ function pct(value: number): string {
 
 export default function KnowledgeGraph() {
   const navigate = useNavigate();
-  const { metadata, status, bundleName } = usePipeline();
+  const { metadata, status, bundleName, ontology } = usePipeline();
   const [options, setOptions] = useState<BuildGraphOptions>({
     includeFields: false,
     includeRecordTypes: true,
@@ -69,11 +71,15 @@ export default function KnowledgeGraph() {
     getLlmStatus().then(setLlmStatus);
   }, []);
 
-  // Rule-built base graph.
-  const base = useMemo(
-    () => (metadata ? buildKnowledgeGraph(metadata, options) : null),
-    [metadata, options]
-  );
+  // Rule-built base graph. The graph is always built FROM the metadata. When a
+  // custom ontology is uploaded it is used only as a *blueprint*: metadata
+  // objects are classified against its classes and connected using its object
+  // properties — the metadata artifacts remain the nodes.
+  const base = useMemo(() => {
+    if (!metadata) return null;
+    if (ontology) return buildGraphWithOntologyBlueprint(ontology, metadata, options);
+    return buildKnowledgeGraph(metadata, options);
+  }, [metadata, options, ontology]);
 
   // Hybrid graph: base graph with LLM relationships merged in (if any).
   const graph = useMemo(() => {
@@ -187,12 +193,23 @@ export default function KnowledgeGraph() {
         title="Knowledge Graph"
         description={`Hybrid graph from ${
           bundleName ?? "the parsed bundle"
-        } — ontology rules${enriched ? " + LLM business logic" : ""}.`}
+        } — ${
+          ontology
+            ? `blueprinted by "${ontology.source}"`
+            : "ontology rules"
+        }${enriched ? " + LLM business logic" : ""}.`}
         actions={
           <>
             <Badge tone={enriched ? "success" : "brand"}>
               <Sparkles size={12} /> Builder v{graph.stats.builderVersion}
             </Badge>
+            <Button
+              variant="secondary"
+              icon={Share2}
+              onClick={() => navigate("/ontology")}
+            >
+              Ontology
+            </Button>
             <Button
               variant="secondary"
               icon={Download}
@@ -228,6 +245,31 @@ export default function KnowledgeGraph() {
           </>
         }
       />
+
+      {/* Active ontology banner */}
+      {ontology && (
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700">
+          <Share2 size={18} className="mt-0.5 shrink-0 text-brand-500" />
+          <div>
+            <p className="font-semibold text-brand-800">
+              Graph built from your metadata, using “{ontology.source}” as the
+              blueprint.
+            </p>
+            <p className="mt-0.5">
+              The nodes are your Salesforce artifacts. Objects are classified
+              against the ontology’s {ontology.classes.length} classes and linked
+              using its object properties. Remove the import on the{" "}
+              <button
+                onClick={() => navigate("/ontology")}
+                className="font-semibold underline underline-offset-2"
+              >
+                Ontology page
+              </button>{" "}
+              to use only the built-in Salesforce ontology.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* LLM status / result banners */}
       {!configured && llmStatus && (
