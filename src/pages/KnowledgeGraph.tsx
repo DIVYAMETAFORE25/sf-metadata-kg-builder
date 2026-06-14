@@ -65,6 +65,7 @@ export default function KnowledgeGraph() {
   const [enriching, setEnriching] = useState(false);
   const [enrichError, setEnrichError] = useState<string | null>(null);
   const [enrichInfo, setEnrichInfo] = useState<string | null>(null);
+  const [egressAck, setEgressAck] = useState(false);
 
   useEffect(() => {
     getLlmStatus().then(setLlmStatus);
@@ -148,6 +149,17 @@ export default function KnowledgeGraph() {
 
   const runEnrich = async () => {
     if (!metadata || !base) return;
+    // Privacy gate: enrichment sends metadata off-machine to the LLM provider.
+    if (!egressAck) {
+      const provider = llmStatus?.model || "your configured model";
+      const ok = window.confirm(
+        `Heads up: AI enrichment sends this org's metadata (object / field / flow / Apex names) ` +
+          `to ${provider}. Don't do this with confidential company metadata unless it's approved.\n\n` +
+          `The rule-built graph already works fully offline. Continue with AI enrichment?`
+      );
+      if (!ok) return;
+      setEgressAck(true);
+    }
     setEnriching(true);
     setEnrichError(null);
     setEnrichInfo(null);
@@ -271,6 +283,19 @@ export default function KnowledgeGraph() {
               Add <code className="font-mono text-xs">OPENAI_API_KEY</code> to your{" "}
               <code className="font-mono text-xs">.env</code> file and restart the
               API service to enable LLM business-logic inference.
+            </p>
+          </div>
+        </div>
+      )}
+      {configured && !enriched && (
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
+          <Info size={18} className="mt-0.5 shrink-0 text-warning-500" />
+          <div>
+            <p className="font-semibold">Rule-built graph is fully local.</p>
+            <p className="mt-0.5 text-warning-600">
+              “Enhance with AI” sends this org's metadata to{" "}
+              <span className="font-medium">{llmStatus?.model}</span> — keep it
+              off for confidential company metadata unless approved.
             </p>
           </div>
         </div>

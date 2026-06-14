@@ -1,0 +1,245 @@
+/**
+ * Real Salesforce org -> metadata retrieval, server-side.
+ *
+ * Shells out to the authenticated `sf` CLI (no simulation): lists the orgs the
+ * user has logged into, and retrieves a target org's metadata into a temp SFDX
+ * project, then returns the raw files ({ path, content }) to the frontend so the
+ * SAME Stage-1 parser runs on them — identical to uploading a force-app.zip,
+ * but pulled live and complete from the org.
+ *
+ * Requires: the `sf` CLI installed and `sf org login web --alias <x>` done once.
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+const API_VERSION = "62.0";
+
+// Metadata types pulled by default. CustomObject (source format) decomposes into
+// objects/<Obj>/fields, recordTypes, etc. The parser ignores types it can't read.
+const DEFAULT_TYPES = [
+  "CustomObject",
+  "ApexClass",
+  "ApexTrigger",
+  "Flow",
+  "PermissionSet",
+  "Profile",
+];
+
+// Mirror the parser's load.ts RELEVANT list so we only return files it can read.
+const RELEVANT = [
+  ".object-meta.xml",
+  ".object",
+  ".field-meta.xml",
+  ".recordtype-meta.xml",
+  ".flow-meta.xml",
+  ".flow",
+  ".cls",
+  ".cls-meta.xml",
+  ".permissionset-meta.xml",
+  ".permissionset",
+  ".profile-meta.xml",
+  ".profile",
+];
+
+function isRelevant(name) {
+  const p = name.toLowerCase();
+  return RELEVANT.some((s) => p.endsWith(s));
+}
+
+/** Run an `sf` command and capture stdout/stderr. Resolves with {code,out,err}. */
+function runSf(args, { cwd, timeout = 240000 } = {}) {
+  return new Promise((resolve, reject) => {
+    // shell:true so Windows resolves `sf.cmd`; windowsHide avoids popups.
+    const child = spawn("sf", args, { cwd, shell: true, windowsHide: true });
+    let out = "";
+    let err = "";
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error(`sf command timed out after ${timeout / 1000}s`));
+    }, timeout);
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (err += d));
+    child.on("error", (e) =>
+      reject(
+        new Error(
+          e.code === "ENOENT"
+            ? "Salesforce CLI (`sf`) not found on the server. Install it: npm i -g @salesforce/cli"
+            : e.message
+        )
+      )
+    );
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code, out, err });
+    });
+  });
+}
+
+/**
+ * Authenticate a new org via the browser OAuth flow (`sf org login web`).
+ * Runs on the local machine, so it opens the user's default browser; resolves
+ * once the login completes. instanceUrl lets the caller target a sandbox.
+ */
+export async function loginOrg({ alias, instanceUrl, browser } = {}) {
+  const args = ["org", "login", "web", "--json"];
+  if (alias) args.push("--alias", alias);
+  if (instanceUrl) args.push("--instance-url", instanceUrl);
+  // Open the login in a specific browser (so it can match the app's browser),
+  // not just the system default. CLI supports chrome|edge|firefox.
+  if (["chrome", "edge", "firefox"].includes(browser)) {
+    args.push("--browser", browser);
+  }
+  const { code, out, err } = await runSf(args, { timeout: 300000 });
+  if (code !== 0) {
+    let msg = err || out || "Login failed.";
+    try {
+      const j = JSON.parse(out);
+      msg = j.message || msg;
+    } catch {
+      /* keep raw */
+    }
+    throw new Error(String(msg).slice(0, 800));
+  }
+  let result = {};
+  try {
+    result = JSON.parse(out).result || {};
+  } catch {
+    /* non-JSON success */
+  }
+  return {
+    username: result.username || null,
+    orgId: result.orgId || null,
+    alias: alias || result.alias || null,
+  };
+}
+
+/** List the orgs the user has authenticated via the sf CLI. */
+export async function listOrgs() {
+  const { code, out, err } = await runSf(["org", "list", "--json"], {
+    timeout: 60000,
+  });
+  if (code !== 0) throw new Error(err || out || "`sf org list` failed.");
+
+  let data;
+  try {
+    data = JSON.parse(out);
+  } catch {
+    throw new Error("Could not parse `sf org list` output.");
+  }
+  const r = data.result || {};
+  const buckets = Array.isArray(r)
+    ? r
+    : [
+        ...(r.nonScratchOrgs || []),
+        ...(r.scratchOrgs || []),
+        ...(r.sandboxes || []),
+        ...(r.devHubs || []),
+        ...(r.other || []),
+      ];
+  const scratchSet = new Set((r.scratchOrgs || []).map((o) => o.username));
+  const seen = new Set();
+  const orgs = [];
+  for (const o of buckets) {
+    const username = o.username || o.alias;
+    if (!username || seen.has(username)) continue;
+    seen.add(username);
+    orgs.push({
+      alias: o.alias || null,
+      username: o.username || null,
+      isScratch: Boolean(o.isScratch) || scratchSet.has(o.username),
+      connectedStatus: o.connectedStatus || o.status || null,
+    });
+  }
+  return orgs;
+}
+
+/**
+ * Turn a raw Salesforce/CLI error into a clear, actionable message — most
+ * importantly the Metadata-API permission wall a restricted user hits.
+ */
+function friendlyError(raw) {
+  const msg = String(raw || "");
+  if (/INSUFFICIENT_ACCESS|ModifyMetadata|ModifyAllData|Metadata API/i.test(msg)) {
+    return (
+      "This Salesforce user can't access the Metadata API, so metadata can't be read. " +
+      "Ask an admin to grant a permission set with “Modify Metadata Through Metadata API Functions” " +
+      "and “API Enabled” (metadata only — no records). Then reconnect and retry."
+    );
+  }
+  if (/No\s+default\s+environment|No\s+authorization\s+information|expired access\/refresh token/i.test(msg)) {
+    return "That org's session is missing or expired. Reconnect it from “Connect a new org”, then retry.";
+  }
+  if (/ENOENT|sf.*not found/i.test(msg)) {
+    return "Salesforce CLI (`sf`) is not installed on the server. Install it: npm i -g @salesforce/cli";
+  }
+  return msg.slice(0, 1000);
+}
+
+/** Recursively read parser-relevant metadata files under `root`. */
+async function readMetadataFiles(root) {
+  const out = [];
+  async function walk(dir) {
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) await walk(full);
+      else if (isRelevant(e.name)) {
+        const content = await fs.readFile(full, "utf8");
+        out.push({ path: path.relative(root, full).replace(/\\/g, "/"), content });
+      }
+    }
+  }
+  await walk(root);
+  return out;
+}
+
+/** Retrieve a target org's metadata and return the raw files for the parser. */
+export async function retrieveOrg({ org, metadata }) {
+  const types =
+    Array.isArray(metadata) && metadata.length ? metadata : DEFAULT_TYPES;
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "mf-retrieve-"));
+  try {
+    // Minimal SFDX project so `sf project retrieve start` has a home.
+    await fs.writeFile(
+      path.join(tmp, "sfdx-project.json"),
+      JSON.stringify(
+        {
+          packageDirectories: [{ path: "force-app", default: true }],
+          name: "retrieve",
+          sourceApiVersion: API_VERSION,
+        },
+        null,
+        2
+      )
+    );
+    // The package directory must exist before `retrieve start` runs.
+    await fs.mkdir(path.join(tmp, "force-app"), { recursive: true });
+
+    const args = ["project", "retrieve", "start", "--target-org", org, "--json"];
+    for (const t of types) args.push("--metadata", t);
+
+    const { code, out, err } = await runSf(args, { cwd: tmp, timeout: 240000 });
+    if (code !== 0) {
+      let msg = err || out || "Retrieve failed.";
+      try {
+        const j = JSON.parse(out);
+        msg = j.message || (j.result && j.result.messages) || msg;
+      } catch {
+        /* keep raw */
+      }
+      throw new Error(friendlyError(msg));
+    }
+
+    const files = await readMetadataFiles(tmp);
+    return { files, retrievedCount: files.length, org, types };
+  } finally {
+    await fs.rm(tmp, { recursive: true, force: true }).catch(() => {});
+  }
+}

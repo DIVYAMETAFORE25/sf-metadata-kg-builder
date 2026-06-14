@@ -5,6 +5,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { enrichWithLlm } from "./llm.js";
 import { enrichWithClaude } from "./claude.js";
+import { listOrgs, retrieveOrg, loginOrg } from "./retrieve.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -103,6 +104,48 @@ app.post("/api/enrich", async (req, res) => {
         ? `All configured providers failed. ${attempts.join(" | ")}`
         : "No enrichment provider succeeded.",
   });
+});
+
+// --- Live org retrieval (real `sf` CLI, no simulation) -----------------------
+
+// Authenticate a NEW org from the app (opens the browser via `sf org login web`).
+app.post("/api/login", async (req, res) => {
+  const { alias, instanceUrl, browser } = req.body ?? {};
+  try {
+    const org = await loginOrg({ alias, instanceUrl, browser });
+    res.json(org);
+  } catch (err) {
+    console.warn(`[metafore-api] login failed: ${err.message}`);
+    res.status(502).json({ error: "LOGIN_FAILED", message: err.message });
+  }
+});
+
+// List the orgs the user has authenticated via the sf CLI.
+app.get("/api/orgs", async (_req, res) => {
+  try {
+    res.json({ orgs: await listOrgs() });
+  } catch (err) {
+    console.warn(`[metafore-api] org list failed: ${err.message}`);
+    res.status(500).json({ error: "ORG_LIST_FAILED", message: err.message });
+  }
+});
+
+// Retrieve a target org's metadata and return raw files for the Stage-1 parser.
+app.post("/api/retrieve", async (req, res) => {
+  const { org, metadata } = req.body ?? {};
+  if (!org) {
+    return res.status(400).json({
+      error: "MISSING_ORG",
+      message: "Provide an org alias or username to retrieve from.",
+    });
+  }
+  try {
+    const result = await retrieveOrg({ org, metadata });
+    res.json(result);
+  } catch (err) {
+    console.warn(`[metafore-api] retrieve failed: ${err.message}`);
+    res.status(502).json({ error: "RETRIEVE_FAILED", message: err.message });
+  }
 });
 
 app.listen(PORT, () => {

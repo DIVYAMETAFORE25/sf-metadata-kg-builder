@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   UploadCloud,
@@ -7,10 +7,19 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
+  ServerCog,
+  DownloadCloud,
+  Plug,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Button, Card } from "@/components/ui";
+import { Badge, Button, Card } from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
+import {
+  listOrgs,
+  retrieveFromOrg,
+  loginOrg,
+  type OrgInfo,
+} from "@/lib/org/client";
 import { cn } from "@/lib/utils";
 
 const SUPPORTED = [
@@ -21,12 +30,109 @@ const SUPPORTED = [
   ".permissionset & .profile XML",
 ];
 
+type BrowserChoice = "auto" | "chrome" | "edge" | "firefox" | "default";
+
+/** Detect the browser the app is running in (so login can open in the same one). */
+function detectBrowser(): "chrome" | "edge" | "firefox" | null {
+  const ua = navigator.userAgent;
+  if (/Edg\//.test(ua)) return "edge";
+  if (/Firefox\//.test(ua)) return "firefox";
+  if (/Chrome\//.test(ua)) return "chrome";
+  return null;
+}
+
 export default function UploadPage() {
   const navigate = useNavigate();
-  const { status, error, parseFromFiles, metadata } = usePipeline();
+  const { status, error, parseFromFiles, parseFromMetadataFiles, metadata } =
+    usePipeline();
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
+
+  // --- Live org retrieval state ---
+  const [orgs, setOrgs] = useState<OrgInfo[]>([]);
+  const [selectedOrg, setSelectedOrg] = useState("");
+  const [orgLoadError, setOrgLoadError] = useState<string | null>(null);
+  const [orgsLoading, setOrgsLoading] = useState(true);
+  const [retrieving, setRetrieving] = useState(false);
+  const [retrieveError, setRetrieveError] = useState<string | null>(null);
+  // --- Connect-a-new-org state ---
+  const [newAlias, setNewAlias] = useState("");
+  const [loginEnv, setLoginEnv] = useState<"prod" | "sandbox" | "custom">("prod");
+  const [customUrl, setCustomUrl] = useState("");
+  const [loginBrowser, setLoginBrowser] = useState<BrowserChoice>("auto");
+  const [connecting, setConnecting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
+
+  const refreshOrgs = useCallback(async (preferred?: string) => {
+    setOrgsLoading(true);
+    setOrgLoadError(null);
+    try {
+      const list = await listOrgs();
+      setOrgs(list);
+      const pick =
+        preferred || (list[0] && (list[0].alias || list[0].username)) || "";
+      if (pick) setSelectedOrg(pick);
+    } catch (e) {
+      setOrgLoadError((e as Error).message);
+    } finally {
+      setOrgsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshOrgs();
+  }, [refreshOrgs]);
+
+  const handleRetrieve = useCallback(async () => {
+    if (!selectedOrg) return;
+    setRetrieving(true);
+    setRetrieveError(null);
+    try {
+      const { files } = await retrieveFromOrg(selectedOrg);
+      await parseFromMetadataFiles(files, `org: ${selectedOrg}`);
+    } catch (e) {
+      setRetrieveError((e as Error).message);
+    } finally {
+      setRetrieving(false);
+    }
+  }, [selectedOrg, parseFromMetadataFiles]);
+
+  const handleConnect = useCallback(async () => {
+    setConnecting(true);
+    setConnectError(null);
+    try {
+      const alias = newAlias.trim() || "myorg";
+      const instanceUrl =
+        loginEnv === "sandbox"
+          ? "https://test.salesforce.com"
+          : loginEnv === "custom"
+            ? customUrl.trim()
+            : undefined;
+      const browser =
+        loginBrowser === "auto"
+          ? detectBrowser()
+          : loginBrowser === "default"
+            ? null
+            : loginBrowser;
+      const result = await loginOrg(
+        alias,
+        instanceUrl || undefined,
+        browser ?? undefined
+      );
+      await refreshOrgs(result.alias || alias);
+      setNewAlias("");
+    } catch (e) {
+      setConnectError((e as Error).message);
+    } finally {
+      setConnecting(false);
+    }
+  }, [newAlias, loginEnv, customUrl, loginBrowser, refreshOrgs]);
+
+  const orgLabel = (o: OrgInfo) =>
+    o.alias && o.username
+      ? `${o.alias} — ${o.username}`
+      : o.alias || o.username || "(unknown)";
 
   const handleFiles = useCallback(
     async (files: File[]) => {
@@ -181,6 +287,213 @@ export default function UploadPage() {
           </div>
         </Card>
       </div>
+
+      <Card className="mt-6 p-5">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+            <ServerCog size={20} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-semibold text-gray-900">
+                Retrieve from a connected org
+              </h3>
+              <Badge tone="brand">live · 100% real</Badge>
+              <Badge tone="success">read-only · metadata only · no records</Badge>
+            </div>
+            <p className="mt-0.5 text-sm text-gray-500">
+              Pull metadata straight from a Salesforce org you've authenticated
+              with the <code className="rounded bg-gray-100 px-1 py-0.5 text-xs">sf</code> CLI.
+              Same parser as an upload — no zip, no simulation. It only{" "}
+              <span className="font-medium text-gray-600">reads</span> config; it
+              never writes to the org.
+            </p>
+
+            {orgsLoading ? (
+              <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+                <Loader2 size={16} className="animate-spin" /> Looking for
+                connected orgs…
+              </div>
+            ) : orgLoadError ? (
+              <div className="mt-4 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
+                <p className="font-semibold">API server not reachable</p>
+                <p className="mt-0.5 text-warning-600">
+                  Start it: <code className="rounded bg-white/60 px-1">cd server &amp;&amp; npm install &amp;&amp; node index.js</code>
+                </p>
+              </div>
+            ) : orgs.length === 0 ? (
+              <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                No authenticated orgs found. Connect one first:{" "}
+                <code className="rounded bg-white px-1">sf org login web --alias myorg</code>
+              </div>
+            ) : (
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <select
+                  value={selectedOrg}
+                  onChange={(e) => setSelectedOrg(e.target.value)}
+                  disabled={retrieving}
+                  className="min-w-[280px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-xs focus:border-brand-500 focus:outline-none"
+                >
+                  {orgs.map((o) => {
+                    const val = o.alias || o.username || "";
+                    return (
+                      <option key={val} value={val}>
+                        {orgLabel(o)}
+                        {o.isScratch ? " · scratch" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+                <Button
+                  icon={retrieving ? Loader2 : DownloadCloud}
+                  onClick={handleRetrieve}
+                  disabled={retrieving || !selectedOrg}
+                  className={retrieving ? "[&_svg]:animate-spin" : ""}
+                >
+                  {retrieving ? "Retrieving…" : "Retrieve & parse"}
+                </Button>
+              </div>
+            )}
+
+            {retrieveError && (
+              <div className="mt-4 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
+                <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold">Retrieve failed</p>
+                  <p className="mt-0.5 text-error-600">{retrieveError}</p>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 border-t border-gray-100 pt-4">
+              <p className="text-sm font-semibold text-gray-900">
+                Connect a new org
+              </p>
+              <p className="mt-0.5 text-sm text-gray-500">
+                Add any Salesforce org. When you click Connect, a secure
+                Salesforce login page opens in your browser — sign in there with
+                your Salesforce ID &amp; password.{" "}
+                <span className="text-gray-400">We never see your password.</span>
+              </p>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    Org nickname
+                  </label>
+                  <input
+                    value={newAlias}
+                    onChange={(e) =>
+                      setNewAlias(
+                        e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
+                      )
+                    }
+                    placeholder="e.g. my-dev-org"
+                    disabled={connecting}
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-xs focus:border-brand-500 focus:outline-none"
+                  />
+                  <p className="mt-1 text-xs text-gray-400">
+                    A short name to remember this org by.
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    Environment
+                  </label>
+                  <select
+                    value={loginEnv}
+                    onChange={(e) =>
+                      setLoginEnv(
+                        e.target.value as "prod" | "sandbox" | "custom"
+                      )
+                    }
+                    disabled={connecting}
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-xs focus:border-brand-500 focus:outline-none"
+                  >
+                    <option value="prod">Production / Developer Edition</option>
+                    <option value="sandbox">Sandbox</option>
+                    <option value="custom">Custom domain (My Domain)</option>
+                  </select>
+                  <p className="mt-1 text-xs text-gray-400">
+                    {loginEnv === "sandbox"
+                      ? "Signs in at test.salesforce.com"
+                      : loginEnv === "custom"
+                        ? "Use your company's My Domain URL"
+                        : "Signs in at login.salesforce.com"}
+                  </p>
+                </div>
+              </div>
+
+              {loginEnv === "custom" && (
+                <div className="mt-3">
+                  <label className="block text-xs font-medium text-gray-600">
+                    My Domain login URL
+                  </label>
+                  <input
+                    value={customUrl}
+                    onChange={(e) => setCustomUrl(e.target.value)}
+                    placeholder="https://yourcompany.my.salesforce.com"
+                    disabled={connecting}
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-xs focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Button
+                  icon={connecting ? Loader2 : Plug}
+                  onClick={handleConnect}
+                  disabled={
+                    connecting || (loginEnv === "custom" && !customUrl.trim())
+                  }
+                  className={connecting ? "[&_svg]:animate-spin" : ""}
+                >
+                  {connecting
+                    ? "Opening Salesforce login…"
+                    : "Log in to Salesforce →"}
+                </Button>
+                <label className="flex items-center gap-1.5 text-xs text-gray-500">
+                  open in
+                  <select
+                    value={loginBrowser}
+                    onChange={(e) =>
+                      setLoginBrowser(e.target.value as BrowserChoice)
+                    }
+                    disabled={connecting}
+                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 focus:border-brand-500 focus:outline-none"
+                  >
+                    <option value="auto">this browser</option>
+                    <option value="chrome">Chrome</option>
+                    <option value="edge">Edge</option>
+                    <option value="firefox">Firefox</option>
+                    <option value="default">system default</option>
+                  </select>
+                </label>
+                {connecting ? (
+                  <span className="text-xs text-gray-500">
+                    A Salesforce login page opened in a new window — sign in
+                    there. This org then appears in the dropdown above.
+                  </span>
+                ) : (
+                  <span className="text-xs text-gray-400">
+                    Opens Salesforce's own login page — log in as any user.
+                  </span>
+                )}
+              </div>
+
+              {connectError && (
+                <div className="mt-3 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
+                  <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                  <div>
+                    <p className="font-semibold">Connection failed</p>
+                    <p className="mt-0.5 text-error-600">{connectError}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
     </AppLayout>
   );
 }
