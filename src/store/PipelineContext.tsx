@@ -11,6 +11,7 @@ import {
   filesFromZip,
   isZipFile,
   parseMetadataFiles,
+  type MetadataFile,
   type ParsedMetadata,
 } from "@/lib/parser";
 
@@ -22,6 +23,7 @@ interface PipelineState {
   error: string | null;
   bundleName: string | null;
   parseFromFiles: (files: File[]) => Promise<void>;
+  parseFromMetadataFiles: (files: MetadataFile[], sourceName: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -70,6 +72,33 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Parse files retrieved live from an org (already { path, content }), reusing
+  // the exact same Stage-1 parser as a zip/folder upload — no simulation.
+  const parseFromMetadataFiles = useCallback(
+    async (files: MetadataFile[], sourceName: string) => {
+      setStatus("parsing");
+      setError(null);
+      try {
+        if (!files.length) {
+          throw new Error(
+            "No recognizable Salesforce metadata was retrieved from the org."
+          );
+        }
+        const result = parseMetadataFiles(files, {
+          bundleName: sourceName,
+          extractionMode: "metadataBundle",
+        });
+        setMetadata(result);
+        setBundleName(sourceName);
+        setStatus("ready");
+      } catch (err) {
+        setError((err as Error).message);
+        setStatus("error");
+      }
+    },
+    []
+  );
+
   const reset = useCallback(() => {
     setStatus("idle");
     setMetadata(null);
@@ -78,8 +107,16 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<PipelineState>(
-    () => ({ status, metadata, error, bundleName, parseFromFiles, reset }),
-    [status, metadata, error, bundleName, parseFromFiles, reset]
+    () => ({
+      status,
+      metadata,
+      error,
+      bundleName,
+      parseFromFiles,
+      parseFromMetadataFiles,
+      reset,
+    }),
+    [status, metadata, error, bundleName, parseFromFiles, parseFromMetadataFiles, reset]
   );
 
   return (
