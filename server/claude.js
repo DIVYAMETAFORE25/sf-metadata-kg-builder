@@ -63,7 +63,6 @@ export async function enrichWithClaude(body, { apiKey, model }) {
       max_tokens: 4096,
       system: SYSTEM_PROMPT,
       output_config: {
-        effort: "medium",
         format: {
           type: "json_schema",
           schema: RELATIONSHIPS_SCHEMA,

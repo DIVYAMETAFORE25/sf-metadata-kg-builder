@@ -1,0 +1,111 @@
+id,case_number,account_id,contact_id,subject,status,priority,origin,type
+CASE001,CASE-00001,ACC001,,Ride cancellation charges disputed,New,Low,Email,Billing
+CASE002,CASE-00002,ACC002,CON004,Frequent driver delays,Working,Medium,Phone,Service
+CASE003,CASE-00003,ACC003,CON005,Mobile app login failure for staff,Escalated,Critical,Web,Technical
+CASE004,CASE-00004,ACC004,,How to add employees to fleet,Closed,Critical,Portal,Onboarding
+CASE005,CASE-00005,ACC005,CON009,GST details correction on invoice,New,Low,Email,Billing
+CASE006,CASE-00006,ACC006,CON012,Bulk booking portal access request,Working,Medium,Phone,Service
+CASE007,CASE-00007,ACC007,,Server timeout on report export,Escalated,High,Web,Technical
+CASE008,CASE-00008,ACC008,CON016,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE009,CASE-00009,ACC009,CON017,Invoice mismatch on monthly billing,New,Low,Email,Billing
+CASE010,CASE-00010,ACC010,,Bulk booking portal access request,Working,Medium,Phone,Service
+CASE011,CASE-00011,ACC011,CON021,SSO integration not working,Escalated,Critical,Web,Technical
+CASE012,CASE-00012,ACC012,CON024,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE013,CASE-00013,ACC013,,Ride cancellation charges disputed,New,Low,Email,Billing
+CASE014,CASE-00014,ACC014,CON028,Frequent driver delays,Working,Medium,Phone,Service
+CASE015,CASE-00015,ACC015,CON029,App outage during peak booking,Escalated,High,Web,Technical
+CASE016,CASE-00016,ACC016,,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE017,CASE-00017,ACC017,CON033,Ride cancellation charges disputed,New,Low,Email,Billing
+CASE018,CASE-00018,ACC018,CON036,Route change for office shuttle,Working,Medium,Phone,Service
+CASE019,CASE-00019,ACC019,,Server timeout on report export,Escalated,Critical,Web,Technical
+CASE020,CASE-00020,ACC020,CON040,How to add employees to fleet,Closed,Critical,Portal,Onboarding
+CASE021,CASE-00021,ACC021,CON041,GST details correction on invoice,New,Low,Email,Billing
+CASE022,CASE-00022,ACC022,,Bulk booking portal access request,Working,Medium,Phone,Service
+CASE023,CASE-00023,ACC023,CON043,Mobile app login failure for staff,Escalated,High,Web,Technical
+CASE024,CASE-00024,ACC024,CON044,How to add employees to fleet,Closed,Critical,Portal,Onboarding
+CASE025,CASE-00025,ACC025,,Ride cancellation charges disputed,New,Low,Email,Billing
+CASE026,CASE-00026,ACC026,CON046,Route change for office shuttle,Working,Medium,Phone,Service
+CASE027,CASE-00027,ACC027,CON047,Mobile app login failure for staff,Escalated,Critical,Web,Technical
+CASE028,CASE-00028,ACC028,,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE029,CASE-00029,ACC029,CON049,Invoice mismatch on monthly billing,New,Low,Email,Billing
+CASE030,CASE-00030,ACC030,CON050,Route change for office shuttle,Working,Medium,Phone,Service
+CASE031,CASE-00031,ACC031,,App outage during peak booking,Escalated,High,Web,Technical
+CASE032,CASE-00032,ACC032,CON052,How to add employees to fleet,Closed,Critical,Portal,Onboarding
+CASE033,CASE-00033,ACC033,CON053,GST details correction on invoice,New,Low,Email,Billing
+CASE034,CASE-00034,ACC034,,Route change for office shuttle,Working,Medium,Phone,Service
+CASE035,CASE-00035,ACC035,CON055,Mobile app login failure for staff,Escalated,Critical,Web,Technical
+CASE036,CASE-00036,ACC036,CON056,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE037,CASE-00037,ACC037,,Duplicate charge on corporate card,New,Low,Email,Billing
+CASE038,CASE-00038,ACC038,CON058,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE039,CASE-00039,ACC039,CON059,Mobile app login failure for staff,Escalated,High,Web,Technical
+CASE040,CASE-00040,ACC040,,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE041,CASE-00041,ACC041,CON061,Duplicate charge on corporate card,New,Low,Email,Billing
+CASE042,CASE-00042,ACC042,CON062,Bulk booking portal access request,Working,Medium,Phone,Service
+CASE043,CASE-00043,ACC043,,Mobile app login failure for staff,Escalated,Critical,Web,Technical
+CASE044,CASE-00044,ACC044,CON064,Configure department billing,Closed,Critical,Portal,Onboarding
+CASE045,CASE-00045,ACC045,CON065,Ride cancellation charges disputed,New,Low,Email,Billing
+CASE046,CASE-00046,ACC046,,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE047,CASE-00047,ACC047,CON067,Server timeout on report export,Escalated,High,Web,Technical
+CASE048,CASE-00048,ACC048,CON068,Configure department billing,Closed,Critical,Portal,Onboarding
+CASE049,CASE-00049,ACC049,,Invoice mismatch on monthly billing,New,Low,Email,Billing
+CASE050,CASE-00050,ACC050,CON070,Bulk booking portal access request,Working,Medium,Phone,Service
+CASE051,CASE-00051,ACC051,CON071,Server timeout on report export,Escalated,Critical,Web,Technical
+CASE052,CASE-00052,ACC052,,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE053,CASE-00053,ACC053,CON073,Duplicate charge on corporate card,New,Low,Email,Billing
+CASE054,CASE-00054,ACC054,CON074,Bulk booking portal access request,Working,Medium,Phone,Service
+CASE055,CASE-00055,ACC055,,SSO integration not working,Escalated,High,Web,Technical
+CASE056,CASE-00056,ACC056,CON076,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE057,CASE-00057,ACC057,CON077,GST details correction on invoice,New,Low,Email,Billing
+CASE058,CASE-00058,ACC058,,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE059,CASE-00059,ACC059,CON079,App outage during peak booking,Escalated,Critical,Web,Technical
+CASE060,CASE-00060,ACC060,CON080,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE061,CASE-00061,ACC061,,Duplicate charge on corporate card,New,Low,Email,Billing
+CASE062,CASE-00062,ACC062,CON082,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE063,CASE-00063,ACC063,CON083,App outage during peak booking,Escalated,High,Web,Technical
+CASE064,CASE-00064,ACC064,,How to add employees to fleet,Closed,Critical,Portal,Onboarding
+CASE065,CASE-00065,ACC065,CON085,GST details correction on invoice,New,Low,Email,Billing
+CASE066,CASE-00066,ACC066,CON086,Route change for office shuttle,Working,Medium,Phone,Service
+CASE067,CASE-00067,ACC067,,SSO integration not working,Escalated,Critical,Web,Technical
+CASE068,CASE-00068,ACC068,CON088,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE069,CASE-00069,ACC069,CON089,Duplicate charge on corporate card,New,Low,Email,Billing
+CASE070,CASE-00070,ACC070,,Frequent driver delays,Working,Medium,Phone,Service
+CASE071,CASE-00071,ACC071,CON091,SSO integration not working,Escalated,High,Web,Technical
+CASE072,CASE-00072,ACC072,CON092,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE073,CASE-00073,ACC073,,Duplicate charge on corporate card,New,Low,Email,Billing
+CASE074,CASE-00074,ACC074,CON094,Route change for office shuttle,Working,Medium,Phone,Service
+CASE075,CASE-00075,ACC075,CON095,Mobile app login failure for staff,Escalated,Critical,Web,Technical
+CASE076,CASE-00076,ACC076,,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE077,CASE-00077,ACC077,CON097,Ride cancellation charges disputed,New,Low,Email,Billing
+CASE078,CASE-00078,ACC078,CON098,Frequent driver delays,Working,Medium,Phone,Service
+CASE079,CASE-00079,ACC079,,SSO integration not working,Escalated,High,Web,Technical
+CASE080,CASE-00080,ACC080,CON100,Configure department billing,Closed,Critical,Portal,Onboarding
+CASE081,CASE-00081,ACC081,CON101,GST details correction on invoice,New,Low,Email,Billing
+CASE082,CASE-00082,ACC082,,Bulk booking portal access request,Working,Medium,Phone,Service
+CASE083,CASE-00083,ACC083,CON103,App outage during peak booking,Escalated,Critical,Web,Technical
+CASE084,CASE-00084,ACC084,CON104,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE085,CASE-00085,ACC085,,Ride cancellation charges disputed,New,Low,Email,Billing
+CASE086,CASE-00086,ACC086,CON106,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE087,CASE-00087,ACC087,CON107,SSO integration not working,Escalated,High,Web,Technical
+CASE088,CASE-00088,ACC088,,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE089,CASE-00089,ACC089,CON109,GST details correction on invoice,New,Low,Email,Billing
+CASE090,CASE-00090,ACC090,CON110,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE091,CASE-00091,ACC091,,SSO integration not working,Escalated,Critical,Web,Technical
+CASE092,CASE-00092,ACC092,CON112,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE093,CASE-00093,ACC093,CON113,GST details correction on invoice,New,Low,Email,Billing
+CASE094,CASE-00094,ACC094,,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE095,CASE-00095,ACC095,CON115,App outage during peak booking,Escalated,High,Web,Technical
+CASE096,CASE-00096,ACC096,CON116,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE097,CASE-00097,ACC097,,GST details correction on invoice,New,Low,Email,Billing
+CASE098,CASE-00098,ACC098,CON118,Frequent driver delays,Working,Medium,Phone,Service
+CASE099,CASE-00099,ACC099,CON119,Server timeout on report export,Escalated,Critical,Web,Technical
+CASE100,CASE-00100,ACC100,,Onboarding new cost centers,Closed,Critical,Portal,Onboarding
+CASE101,CASE-00101,ACC101,CON121,GST details correction on invoice,New,Low,Email,Billing
+CASE102,CASE-00102,ACC102,CON122,Frequent driver delays,Working,Medium,Phone,Service
+CASE103,CASE-00103,ACC103,,Server timeout on report export,Escalated,High,Web,Technical
+CASE104,CASE-00104,ACC104,CON124,Setup approval workflow for bookings,Closed,Critical,Portal,Onboarding
+CASE105,CASE-00105,ACC105,CON125,GST details correction on invoice,New,Low,Email,Billing
+CASE106,CASE-00106,ACC106,,Driver no-show for morning shift,Working,Medium,Phone,Service
+CASE107,CASE-00107,ACC107,CON127,Mobile app login failure for staff,Escalated,Critical,Web,Technical
+CASE108,CASE-00108,ACC108,CON128,How to add employees to fleet,Closed,Critical,Portal,Onboarding
+CASE109,CASE-00109,ACC109,,GST details correction on invoice,New,Low,Email,Billing
+CASE110,CASE-00110,ACC110,CON130,Bulk booking portal access request,Working,Medium,Phone,Service

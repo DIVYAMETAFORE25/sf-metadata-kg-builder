@@ -32,14 +32,19 @@ interface Particle {
   radius: number;
 }
 
-const TICKS = 420;
-const REPULSION = 5200;
-const SPRING = 0.045;
-const SPRING_LENGTH = 96;
-const CENTER_PULL = 0.03;
-const DAMPING = 0.86;
+const TICKS = 480;
+const REPULSION = 9000;
+const SPRING = 0.04;
+const SPRING_LENGTH = 130;
+const CENTER_PULL = 0.022;
+const DAMPING = 0.88;
 const MAX_VELOCITY = 30;
-const COLLISION_PADDING = 26;
+const COLLISION_PADDING = 34;
+/**
+ * Magnitude of the idle "breathing" impulse applied after the layout settles.
+ * Kept very small so the graph reads as calm/stable rather than jittery.
+ */
+const IDLE_JITTER = 0.08;
 
 function nodeRadius(node: GraphNode): number {
   return NODE_TYPES[node.type]?.radius ?? 18;
@@ -110,7 +115,10 @@ export function useForceLayout(
             distSq = 0.01;
           }
           const dist = Math.sqrt(distSq);
-          const force = REPULSION / distSq;
+          // Higher-degree (hub) nodes repel more strongly so dense clusters
+          // open up and the overall layout reads less crowded.
+          const degreeBoost = 1 + (a.degree + b.degree) * 0.06;
+          const force = (REPULSION * degreeBoost) / distSq;
           const fx = (dx / dist) * force;
           const fy = (dy / dist) * force;
           a.vx += fx;
@@ -190,8 +198,19 @@ export function useForceLayout(
       tick += 1;
       if (tick < TICKS) {
         rafRef.current = requestAnimationFrame(step);
-      } else {
+      } else if (tick === TICKS) {
         setSettleId((s) => s + 1);
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        // After settling, keep a gentle "breathing" drift alive so the graph
+        // never looks frozen. Tiny random impulses + strong damping create a
+        // slow organic float without disrupting the overall layout.
+        for (const p of list) {
+          if (p.pinned) continue;
+          p.vx += (Math.random() - 0.5) * IDLE_JITTER;
+          p.vy += (Math.random() - 0.5) * IDLE_JITTER;
+        }
+        rafRef.current = requestAnimationFrame(step);
       }
     };
 

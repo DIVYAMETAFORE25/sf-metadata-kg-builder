@@ -13,6 +13,7 @@ import {
   parseMetadataFiles,
   type ParsedMetadata,
 } from "@/lib/parser";
+import type { ParsedOntology } from "@/lib/ontology-import";
 
 export type ParseStatus = "idle" | "parsing" | "ready" | "error";
 
@@ -23,6 +24,10 @@ interface PipelineState {
   bundleName: string | null;
   parseFromFiles: (files: File[]) => Promise<void>;
   reset: () => void;
+  /** User-uploaded ontology that overrides the built-in Salesforce schema. */
+  ontology: ParsedOntology | null;
+  /** Replace (or clear) the active custom ontology. */
+  setOntology: (ontology: ParsedOntology | null) => void;
 }
 
 const PipelineContext = createContext<PipelineState | undefined>(undefined);
@@ -32,6 +37,7 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
   const [metadata, setMetadata] = useState<ParsedMetadata | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [bundleName, setBundleName] = useState<string | null>(null);
+  const [ontology, setOntology] = useState<ParsedOntology | null>(null);
 
   const parseFromFiles = useCallback(async (files: File[]) => {
     if (!files.length) return;
@@ -75,11 +81,21 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
     setMetadata(null);
     setError(null);
     setBundleName(null);
+    setOntology(null);
   }, []);
 
   const value = useMemo<PipelineState>(
-    () => ({ status, metadata, error, bundleName, parseFromFiles, reset }),
-    [status, metadata, error, bundleName, parseFromFiles, reset]
+    () => ({
+      status,
+      metadata,
+      error,
+      bundleName,
+      parseFromFiles,
+      reset,
+      ontology,
+      setOntology,
+    }),
+    [status, metadata, error, bundleName, parseFromFiles, reset, ontology]
   );
 
   return (

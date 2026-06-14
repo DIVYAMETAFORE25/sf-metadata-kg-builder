@@ -3,6 +3,7 @@ import Overview from "./pages/Overview";
 import UploadPage from "./pages/Upload";
 import MetadataParser from "./pages/MetadataParser";
 import KnowledgeGraph from "./pages/KnowledgeGraph";
+import Ontology from "./pages/Ontology";
 import StagePlaceholder from "./pages/StagePlaceholder";
 import InfoPage from "./pages/InfoPage";
 
@@ -22,6 +23,7 @@ export default function App() {
         element={<StagePlaceholder stageId="classification" />}
       />
       <Route path="/graph" element={<KnowledgeGraph />} />
+      <Route path="/ontology" element={<Ontology />} />
       <Route
         path="/validation"
         element={<StagePlaceholder stageId="validation" />}
