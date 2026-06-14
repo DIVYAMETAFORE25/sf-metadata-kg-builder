@@ -308,12 +308,30 @@ export default function UploadPage() {
                 connected orgs…
               </div>
             ) : orgLoadError ? (
-              <div className="mt-4 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
-                <p className="font-semibold">API server not reachable</p>
-                <p className="mt-0.5 text-warning-600">
-                  Start it: <code className="rounded bg-white/60 px-1">cd server &amp;&amp; npm install &amp;&amp; node index.js</code>
-                </p>
-              </div>
+              <ErrorNotice
+                tone="warning"
+                title="Can't list connected orgs"
+                message={
+                  /fetch|network|load failed/i.test(orgLoadError) ? (
+                    <>
+                      The API server isn't running. Start it:{" "}
+                      <code className="rounded bg-white/70 px-1.5 py-0.5 font-mono text-xs">
+                        cd server &amp;&amp; npm install &amp;&amp; node index.js
+                      </code>
+                    </>
+                  ) : (
+                    orgLoadError
+                  )
+                }
+                action={
+                  <Button
+                    variant="secondary"
+                    onClick={() => void refreshOrgs()}
+                  >
+                    Retry
+                  </Button>
+                }
+              />
             ) : orgs.length === 0 ? (
               <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
                 No authenticated orgs found. Connect one first:{" "}
