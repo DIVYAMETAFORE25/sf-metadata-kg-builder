@@ -5,14 +5,13 @@ import {
   FileArchive,
   FolderOpen,
   Loader2,
-  AlertCircle,
   CheckCircle2,
   ServerCog,
   DownloadCloud,
   Plug,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card } from "@/components/ui";
+import { Badge, Button, Card, ErrorNotice } from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
 import {
   listOrgs,
@@ -239,13 +238,7 @@ export default function UploadPage() {
           </div>
 
           {error && (
-            <div className="mt-4 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
-              <AlertCircle size={18} className="mt-0.5 shrink-0" />
-              <div>
-                <p className="font-semibold">Could not parse the upload</p>
-                <p className="mt-0.5 text-error-600">{error}</p>
-              </div>
-            </div>
+            <ErrorNotice title="Could not parse the upload" message={error} />
           )}
 
           {status === "ready" && metadata && (
@@ -356,13 +349,20 @@ export default function UploadPage() {
             )}
 
             {retrieveError && (
-              <div className="mt-4 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
-                <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-semibold">Retrieve failed</p>
-                  <p className="mt-0.5 text-error-600">{retrieveError}</p>
-                </div>
-              </div>
+              <ErrorNotice
+                title="Couldn't retrieve from the org"
+                message={retrieveError}
+                action={
+                  <Button
+                    variant="secondary"
+                    icon={DownloadCloud}
+                    onClick={handleRetrieve}
+                    disabled={retrieving}
+                  >
+                    Try again
+                  </Button>
+                }
+              />
             )}
 
             <div className="mt-5 border-t border-gray-100 pt-4">
@@ -482,13 +482,20 @@ export default function UploadPage() {
               </div>
 
               {connectError && (
-                <div className="mt-3 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
-                  <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                  <div>
-                    <p className="font-semibold">Connection failed</p>
-                    <p className="mt-0.5 text-error-600">{connectError}</p>
-                  </div>
-                </div>
+                <ErrorNotice
+                  title="Connection failed"
+                  message={connectError}
+                  action={
+                    <Button
+                      variant="secondary"
+                      icon={Plug}
+                      onClick={handleConnect}
+                      disabled={connecting}
+                    >
+                      Try again
+                    </Button>
+                  }
+                />
               )}
             </div>
           </div>

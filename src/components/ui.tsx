@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type IconType = ComponentType<{ size?: number | string; className?: string }>;
@@ -204,6 +205,61 @@ export function Button({
       {Icon && <Icon size={16} />}
       {children}
     </button>
+  );
+}
+
+/**
+ * Professional inline error/warning notice: icon + title + explanation, with an
+ * optional action slot (e.g. Retry / Reconnect). Used for org connect/retrieve
+ * and parse failures so the friendly server messages render cleanly.
+ */
+export function ErrorNotice({
+  title,
+  message,
+  tone = "error",
+  action,
+}: {
+  title: string;
+  message: string;
+  tone?: "error" | "warning";
+  action?: ReactNode;
+}) {
+  const t =
+    tone === "warning"
+      ? {
+          box: "border-warning-200 bg-warning-50",
+          icon: "text-warning-600",
+          head: "text-warning-800",
+          body: "text-warning-700",
+        }
+      : {
+          box: "border-error-200 bg-error-50",
+          icon: "text-error-600",
+          head: "text-error-800",
+          body: "text-error-700",
+        };
+  return (
+    <div
+      className={cn(
+        "mt-4 flex items-start gap-3 rounded-xl border px-4 py-3.5",
+        t.box
+      )}
+    >
+      <div
+        className={cn(
+          "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/70 ring-1 ring-inset",
+          tone === "warning" ? "ring-warning-200" : "ring-error-200",
+          t.icon
+        )}
+      >
+        <AlertTriangle size={15} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className={cn("text-sm font-semibold", t.head)}>{title}</p>
+        <p className={cn("mt-0.5 text-sm leading-relaxed", t.body)}>{message}</p>
+        {action && <div className="mt-2.5 flex flex-wrap items-center gap-2">{action}</div>}
+      </div>
+    </div>
   );
 }
 
