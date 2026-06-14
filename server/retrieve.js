@@ -93,14 +93,7 @@ export async function loginOrg({ alias, instanceUrl, browser } = {}) {
   }
   const { code, out, err } = await runSf(args, { timeout: 300000 });
   if (code !== 0) {
-    let msg = err || out || "Login failed.";
-    try {
-      const j = JSON.parse(out);
-      msg = j.message || msg;
-    } catch {
-      /* keep raw */
-    }
-    throw new Error(friendlyError(msg));
+    throw new Error(friendlyError(extractSfError(out, err, "Login failed.")));
   }
   let result = {};
   try {
@@ -120,7 +113,7 @@ export async function listOrgs() {
   const { code, out, err } = await runSf(["org", "list", "--json"], {
     timeout: 60000,
   });
-  if (code !== 0) throw new Error(friendlyError(err || out || "`sf org list` failed."));
+  if (code !== 0) throw new Error(friendlyError(extractSfError(out, err, "`sf org list` failed.")));
 
   let data;
   try {
@@ -156,6 +149,31 @@ export async function listOrgs() {
 }
 
 /**
+ * Pull the most useful text out of an `sf --json` failure. Handles the case
+ * where `message` is empty but `name`/`errorCode` (e.g. ERROR_HTTP_404) carry it,
+ * so we never surface the raw JSON stack to the user.
+ */
+function extractSfError(out, err, fallback) {
+  let msg = "";
+  try {
+    const j = JSON.parse(out);
+    const rm = j.result && j.result.messages;
+    msg =
+      j.message ||
+      j.name ||
+      j.errorCode ||
+      (Array.isArray(rm)
+        ? rm.map((m) => m.problem || m.message || m).join("; ")
+        : typeof rm === "string"
+          ? rm
+          : "");
+  } catch {
+    /* not JSON */
+  }
+  return (msg || err || out || fallback || "").toString().trim() || fallback;
+}
+
+/**
  * Turn a raw Salesforce/CLI error into a clear, actionable message — most
  * importantly the Metadata-API permission wall a restricted user hits.
  */
@@ -178,7 +196,17 @@ function friendlyError(raw) {
       "(In Docker, the sf CLI must be added to the server image.)"
     );
   }
-  return msg.slice(0, 1000);
+  if (/ERROR_HTTP_404|HTTP[_ ]?404|\b404\b/i.test(msg)) {
+    return (
+      "Salesforce returned 404 from the Metadata API for this org. This is usually a stale " +
+      "instance URL or an API-version mismatch. Reconnect the org via “Connect a new org” " +
+      "(it refreshes the instance URL) and retry. If it persists, check the org's My Domain and API access."
+    );
+  }
+  if (/ERROR_HTTP_5\d\d|HTTP[_ ]?5\d\d/i.test(msg)) {
+    return "Salesforce's Metadata API returned a server error (5xx) — usually transient. Wait a moment and retry.";
+  }
+  return msg.slice(0, 600);
 }
 
 /** Recursively read parser-relevant metadata files under `root`. */
@@ -231,14 +259,7 @@ export async function retrieveOrg({ org, metadata }) {
 
     const { code, out, err } = await runSf(args, { cwd: tmp, timeout: 240000 });
     if (code !== 0) {
-      let msg = err || out || "Retrieve failed.";
-      try {
-        const j = JSON.parse(out);
-        msg = j.message || (j.result && j.result.messages) || msg;
-      } catch {
-        /* keep raw */
-      }
-      throw new Error(friendlyError(msg));
+      throw new Error(friendlyError(extractSfError(out, err, "Retrieve failed.")));
     }
 
     const files = await readMetadataFiles(tmp);
