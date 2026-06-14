@@ -100,7 +100,7 @@ export async function loginOrg({ alias, instanceUrl, browser } = {}) {
     } catch {
       /* keep raw */
     }
-    throw new Error(String(msg).slice(0, 800));
+    throw new Error(friendlyError(msg));
   }
   let result = {};
   try {
@@ -120,7 +120,7 @@ export async function listOrgs() {
   const { code, out, err } = await runSf(["org", "list", "--json"], {
     timeout: 60000,
   });
-  if (code !== 0) throw new Error(err || out || "`sf org list` failed.");
+  if (code !== 0) throw new Error(friendlyError(err || out || "`sf org list` failed."));
 
   let data;
   try {
@@ -171,8 +171,12 @@ function friendlyError(raw) {
   if (/No\s+default\s+environment|No\s+authorization\s+information|expired access\/refresh token/i.test(msg)) {
     return "That org's session is missing or expired. Reconnect it from “Connect a new org”, then retry.";
   }
-  if (/ENOENT|sf.*not found/i.test(msg)) {
-    return "Salesforce CLI (`sf`) is not installed on the server. Install it: npm i -g @salesforce/cli";
+  if (/ENOENT|not found|command not found|not recognized/i.test(msg)) {
+    return (
+      "Salesforce CLI (`sf`) isn't installed (or not on PATH) on the machine running the API server. " +
+      "Install it there — `npm i -g @salesforce/cli` — then restart the server. " +
+      "(In Docker, the sf CLI must be added to the server image.)"
+    );
   }
   return msg.slice(0, 1000);
 }
