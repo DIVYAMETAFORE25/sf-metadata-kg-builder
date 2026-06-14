@@ -220,7 +220,7 @@ export function ErrorNotice({
   action,
 }: {
   title: string;
-  message: string;
+  message: ReactNode;
   tone?: "error" | "warning";
   action?: ReactNode;
 }) {
