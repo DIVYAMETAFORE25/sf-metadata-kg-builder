@@ -8,6 +8,8 @@
  * derived.
  */
 
+import type { DerivationStatus } from "@/lib/glossary";
+
 export type NodeTypeId =
   | "Object"
   | "Field"
@@ -36,6 +38,25 @@ export type EdgeTypeId =
  */
 export type Derivation = "explicit" | "structural" | "inferred" | "llm" | "hybrid";
 
+/**
+ * Reified provenance carried on every node — "where this came from". Lets the
+ * Knowledge Graph show an origin trail and underpins the Lineage view and the
+ * Migration Completeness Certificate (evidence, not decoration). The plain-
+ * English label + colour for `status` live in the glossary (DERIVATION_LABELS).
+ */
+export interface NodeProvenance {
+  /** Vendor-native identity this node came from, e.g. "Account.Industry". */
+  sourceArtifact: string;
+  /** Native kind: sObject | Field | RecordType | Flow | Apex | PermissionSet | Profile. */
+  nativeKind: string;
+  /** The adapter/builder that produced it, e.g. "salesforce-parser@1.0.0". */
+  mappedBy: string;
+  /** 0..1 confidence this node is correct. */
+  confidence: number;
+  /** How it was derived: deterministic | inferred | synthesized | human-confirmed. */
+  status: DerivationStatus;
+}
+
 export interface GraphNode {
   /** Stable id, e.g. "object:Account" (reuses the parsed artifact id). */
   id: string;
@@ -47,6 +68,8 @@ export interface GraphNode {
   properties: Record<string, unknown>;
   /** Source file the artifact came from, when known. */
   sourcePath?: string;
+  /** Where this node came from + how sure we are (Phase 2 provenance). */
+  provenance?: NodeProvenance;
 }
 
 export interface GraphEdge {

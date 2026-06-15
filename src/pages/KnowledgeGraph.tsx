@@ -15,8 +15,22 @@ import {
   Share2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, EmptyState, StatTile } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  StatTile,
+  InfoTip,
+  TechnicalDetail,
+} from "@/components/ui";
 import GraphCanvas from "@/components/graph/GraphCanvas";
+import {
+  DERIVATION_LABELS,
+  DERIVATION_LABEL_LIST,
+  confidenceBand,
+  confidencePct,
+} from "@/lib/glossary";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, formatNumber, cn } from "@/lib/utils";
 import {
@@ -411,6 +425,38 @@ export default function KnowledgeGraph() {
             </span>
           ))}
         </div>
+
+        {/* Node provenance legend (border style = how a node was derived). */}
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">
+            Node source
+            <InfoTip text="A node's border shows how it was derived: solid = directly from Salesforce or human-confirmed; dashed = inferred or AI-suggested." />
+          </span>
+          {DERIVATION_LABEL_LIST.map((d) => {
+            const dashed = d.status === "inferred" || d.status === "synthesized";
+            return (
+              <span
+                key={d.status}
+                className="flex items-center gap-1.5 text-xs text-gray-600"
+              >
+                <svg width="14" height="14" className="shrink-0">
+                  <rect
+                    x="1.5"
+                    y="1.5"
+                    width="11"
+                    height="11"
+                    rx="3"
+                    fill="none"
+                    stroke={d.color}
+                    strokeWidth="1.5"
+                    strokeDasharray={dashed ? "3 2" : undefined}
+                  />
+                </svg>
+                {d.plain}
+              </span>
+            );
+          })}
+        </div>
       </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
@@ -489,6 +535,49 @@ export default function KnowledgeGraph() {
               <code className="mt-0.5 block break-all text-[11px] text-gray-400">
                 {selectedNode.id}
               </code>
+
+              {selectedNode.provenance && (
+                <div className="mt-4">
+                  <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">
+                    Where this came from
+                    <InfoTip text="The origin of this node — which Salesforce artifact it came from, how it was derived, and how confident we are." />
+                  </div>
+                  {(() => {
+                    const p = selectedNode.provenance;
+                    const d = DERIVATION_LABELS[p.status];
+                    const band = confidenceBand(p.confidence);
+                    return (
+                      <div className="mt-2 rounded-lg border border-gray-100 bg-gray-50 p-2.5">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-block h-2.5 w-2.5 rounded-full"
+                            style={{ background: d.color }}
+                          />
+                          <span className="text-sm font-semibold text-gray-800">
+                            {d.plain}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-2 text-xs">
+                          <span className="text-gray-500">Confidence</span>
+                          <Badge tone={band.tone}>{band.label}</Badge>
+                          <span className="text-gray-400">
+                            {confidencePct(p.confidence)}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-[11px] leading-snug text-gray-500">
+                          {d.tooltip}
+                        </p>
+                        <TechnicalDetail label="source detail" className="mt-2">
+                          <div>sourceArtifact: {p.sourceArtifact}</div>
+                          <div>nativeKind: {p.nativeKind}</div>
+                          <div>mappedBy: {p.mappedBy}</div>
+                          <div>status: {p.status}</div>
+                        </TechnicalDetail>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
 
               <div className="mt-4 text-[10px] font-bold uppercase tracking-wide text-gray-400">
                 Properties
