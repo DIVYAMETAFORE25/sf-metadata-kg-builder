@@ -28,6 +28,10 @@ services:
       - "8787"
     ports:
       - "8787:8787"
+    # Persist sf CLI auth (orgs connected via auth URL) across restarts.
+    volumes:
+      - sf-auth:/root/.sfdx
+      - sf-config:/root/.sf
     restart: unless-stopped
 
   # Optional hot-reload dev server.
@@ -42,3 +46,7 @@ services:
     volumes:
       - ./:/app
       - /app/node_modules
+
+volumes:
+  sf-auth:
+  sf-config:
