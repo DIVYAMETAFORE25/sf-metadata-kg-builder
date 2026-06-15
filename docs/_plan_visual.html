@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --brand:#4338ca; --brand2:#6366f1; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+    --green:#16a34a; --amber:#d97706; --new:#7c3aed; --lock:#94a3b8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:'Segoe UI',Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink);
+       width:1480px; padding:40px 44px 48px;}
+  .eyebrow{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--brand2);}
+  h1{font-size:30px; font-weight:800; letter-spacing:-.02em; margin-top:4px;}
+  .sub{font-size:14px; color:var(--muted); margin-top:6px;}
+  .row{display:flex; gap:28px; margin-top:30px; align-items:stretch;}
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 22px 24px;
+         box-shadow:0 1px 2px rgba(15,23,42,.04);}
+  .panel h2{font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink); margin-bottom:4px;}
+  .panel .hint{font-size:12px; color:var(--muted); margin-bottom:14px;}
+  /* sidebar mock */
+  .sb{width:330px;}
+  .logo{display:flex; align-items:center; gap:10px; padding:4px 6px 16px; border-bottom:1px solid var(--line); margin-bottom:12px;}
+  .logo .m{width:34px; height:34px; border-radius:9px; background:var(--brand); color:#fff; font-weight:800; font-size:17px;
+           display:flex; align-items:center; justify-content:center;}
+  .logo b{font-size:14px; display:block;}
+  .logo span{font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);}
+  .grp{font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:14px 8px 6px;}
+  .nav{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:9px; font-size:13.5px; font-weight:600; color:#334155;}
+  .nav .ic{width:18px; text-align:center; color:#94a3b8;}
+  .nav .tag{margin-left:auto; font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px;}
+  .t-ok{background:#dcfce7; color:var(--green);} .t-lock{background:#f1f5f9; color:var(--lock);}
+  .t-fill{background:#ede9fe; color:var(--new);} .t-up{background:#fef3c7; color:var(--amber);}
+  .t-new{background:var(--new); color:#fff;}
+  .nav.cur{background:#eef2ff; color:var(--brand);}
+  .annot{font-size:10.5px; color:var(--muted); padding:1px 10px 3px 38px; margin-top:-2px;}
+  .arrowcol{display:flex; flex-direction:column; align-items:center; justify-content:center; width:60px; color:var(--brand2);}
+  .arrowcol .a{font-size:40px; font-weight:300;}
+  .arrowcol .l{font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); writing-mode:vertical-rl; transform:rotate(180deg); margin-top:8px;}
+  /* phases */
+  .phases{margin-top:34px;}
+  .ptrack{display:flex; gap:14px; margin-top:16px;}
+  .pcard{flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 15px 17px; position:relative; overflow:hidden;}
+  .pcard:before{content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--brand2);}
+  .pcard.head:before{background:var(--green);}
+  .pcard .pn{font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--brand2);}
+  .pcard.head .pn{color:var(--green);}
+  .pcard h3{font-size:14px; font-weight:800; margin:5px 0 8px; letter-spacing:-.01em;}
+  .pcard ul{list-style:none; font-size:11.5px; color:#475569; line-height:1.55;}
+  .pcard li{padding-left:13px; position:relative;}
+  .pcard li:before{content:'\2022'; position:absolute; left:0; color:#cbd5e1;}
+  .pcard .demo{margin-top:10px; font-size:10.5px; color:var(--brand); background:#eef2ff; border-radius:8px; padding:6px 8px; font-weight:600;}
+  /* demo path */
+  .demo-sec{margin-top:34px;}
+  .path{display:flex; align-items:stretch; gap:0; margin-top:16px;}
+  .step{flex:1; background:#fff; border:1px solid var(--line); border-radius:14px; padding:15px 14px; text-align:center;}
+  .step.fin{background:var(--brand); border-color:var(--brand); color:#fff;}
+  .step .si{font-size:22px;}
+  .step b{display:block; font-size:13.5px; margin:6px 0 3px; font-weight:800;}
+  .step span{font-size:11px; color:var(--muted);}
+  .step.fin span{color:#c7d2fe;}
+  .sep{display:flex; align-items:center; justify-content:center; width:42px; color:var(--brand2); font-size:26px; font-weight:300;}
+  .tagline{margin-top:18px; font-size:14.5px; font-weight:600; color:var(--ink); background:#fff; border:1px dashed var(--brand2);
+            border-radius:14px; padding:16px 20px; line-height:1.5;}
+  .tagline em{color:var(--brand); font-style:normal; font-weight:800;}
+  .legend{display:flex; gap:18px; margin-top:14px; flex-wrap:wrap;}
+  .lg{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); font-weight:600;}
+  .dot{width:11px; height:11px; border-radius:3px;}
+  .footer{margin-top:30px; font-size:11px; color:#94a3b8; border-top:1px solid var(--line); padding-top:12px;}
+</style>
+</head>
+<body>
+  <div class="eyebrow">Metafore · Knowledge Graph Builder</div>
+  <h1>Proof-First Plan — on top of our app</h1>
+  <div class="sub">Salesforce-first · adopt the <b>ec:</b> concept model · headline deliverable = the <b>Migration Completeness Certificate</b>. Client understandability &amp; professionalism are the guardrails.</div>
+
+  <!-- SIDEBAR BEFORE / AFTER -->
+  <div class="row">
+    <div class="panel sb">
+      <h2>Sidebar — today</h2>
+      <div class="hint">What exists now (5 stages are locked stubs)</div>
+      <div class="logo"><div class="m">M</div><div><b>Metafore</b><span>Knowledge Graph</span></div></div>
+      <div class="nav"><span class="ic">▣</span>Overview</div>
+      <div class="nav"><span class="ic">⬆</span>Upload Metadata</div>
+      <div class="grp">Pipeline Stages</div>
+      <div class="nav"><span class="ic">▢</span>1. Parser<span class="tag t-ok">LIVE</span></div>
+      <div class="nav"><span class="ic">▢</span>2. Canonical JSON<span class="tag t-lock">LOCK</span></div>
+      <div class="nav"><span class="ic">▢</span>3. Relationships<span class="tag t-lock">LOCK</span></div>
+      <div class="nav"><span class="ic">▢</span>4. Classification<span class="tag t-lock">LOCK</span></div>
+      <div class="nav"><span class="ic">▢</span>5. Knowledge Graph<span class="tag t-ok">LIVE</span></div>
+      <div class="nav"><span class="ic">▢</span>6. Validation<span class="tag t-lock">LOCK</span></div>
+      <div class="nav"><span class="ic">▢</span>7. BRD Output<span class="tag t-lock">LOCK</span></div>
+      <div class="grp">Reference</div>
+      <div class="nav"><span class="ic">⌗</span>Graph Ontology</div>
+    </div>
+
+    <div class="arrowcol"><div class="a">→</div><div class="l">build plan</div></div>
+
+    <div class="panel sb">
+      <h2>Sidebar — after the plan</h2>
+      <div class="hint">Fill stubs · rename for clarity · add a Proof group</div>
+      <div class="logo"><div class="m">M</div><div><b>Metafore</b><span>Knowledge Graph</span></div></div>
+      <div class="nav"><span class="ic">▣</span>Overview<span class="tag t-up">+KPIs</span></div>
+      <div class="nav"><span class="ic">⬆</span>Connect &amp; Retrieve<span class="tag t-up">UPGR</span></div>
+      <div class="grp">Pipeline Stages</div>
+      <div class="nav"><span class="ic">▢</span>1. Parser<span class="tag t-ok">LIVE</span></div>
+      <div class="nav"><span class="ic">▢</span>2. Canonical JSON<span class="tag t-fill">FILL</span></div>
+      <div class="nav"><span class="ic">▢</span>3. Relationships<span class="tag t-fill">FILL</span></div>
+      <div class="nav cur"><span class="ic">▢</span>4. Classification<span class="tag t-fill">FILL</span></div>
+      <div class="annot">= Concept Mapping · table + diagram</div>
+      <div class="nav"><span class="ic">▢</span>5. Knowledge Graph<span class="tag t-up">+PROV</span></div>
+      <div class="annot">provenance panel · solid/dashed borders</div>
+      <div class="nav"><span class="ic">▢</span>6. Verification<span class="tag t-fill">FILL</span></div>
+      <div class="annot">renamed · hybrid checks · Verified / Held</div>
+      <div class="nav"><span class="ic">▢</span>7. Business Spec<span class="tag t-fill">FILL</span></div>
+      <div class="annot">renamed from BRD · + manifest export</div>
+      <div class="grp">◆ Proof <span style="color:var(--new)">— new group</span></div>
+      <div class="nav"><span class="ic">✓</span>Certificate<span class="tag t-new">NEW</span></div>
+      <div class="annot">★ the headline — signed completeness cert</div>
+      <div class="nav"><span class="ic">🔎</span>Lineage<span class="tag t-new">NEW</span></div>
+      <div class="grp">Reference</div>
+      <div class="nav"><span class="ic">⌗</span>Graph Ontology<span class="tag t-up">ec:</span></div>
+      <div class="nav"><span class="ic">🕸</span>Knowledge Fabric<span class="tag t-new">LATER</span></div>
+    </div>
+
+    <!-- legend + key decisions -->
+    <div class="panel" style="flex:1;">
+      <h2>Key decisions (locked)</h2>
+      <div class="hint">The choices driving every screen</div>
+      <ul style="list-style:none; font-size:12.5px; line-height:1.9; color:#334155;">
+        <li>🎯 <b>Identity:</b> proof-first on Salesforce</li>
+        <li>🗣 <b>Vocabulary:</b> adopt <b>ec:</b> + “migration proof” story</li>
+        <li>🧭 <b>Pipeline:</b> keep our 7 stages; gates later</li>
+        <li>📦 <b>Borrow from Ori:</b> ec: files · SHACL subset · certificate scheme</li>
+        <li>🏅 <b>Headline:</b> “Migration Completeness Certificate”</li>
+        <li>✍ <b>Renames:</b> Validation→Verification · BRD→Business Spec</li>
+        <li>💬 <b>Language:</b> plain-English, detail one click away</li>
+        <li>🔌 <b>Mapping:</b> type-agnostic (objects, fields, rels, +more)</li>
+        <li>🧬 <b>Provenance:</b> click panel · plain labels · solid/dashed</li>
+        <li>✅ <b>Verify:</b> hybrid — blocking SHACL + advisory confidence</li>
+      </ul>
+      <div class="legend">
+        <div class="lg"><span class="dot" style="background:#16a34a"></span>Live today</div>
+        <div class="lg"><span class="dot" style="background:#94a3b8"></span>Locked stub</div>
+        <div class="lg"><span class="dot" style="background:#7c3aed"></span>Fill / New</div>
+        <div class="lg"><span class="dot" style="background:#d97706"></span>Upgrade</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE ROADMAP -->
+  <div class="phases">
+    <div class="eyebrow">Phase-wise build</div>
+    <h1 style="font-size:21px;">Each phase ends in something demoable</h1>
+    <div class="ptrack">
+      <div class="pcard head">
+        <div class="pn">Phase 0</div><h3>Foundations</h3>
+        <ul><li>Rename 2 tabs</li><li>Load ec-core.ttl as target vocab</li><li>Plain-English glossary layer</li></ul>
+        <div class="demo">App now speaks ec:</div>
+      </div>
+      <div class="pcard">
+        <div class="pn">Phase 1</div><h3>Concept Mapping</h3>
+        <ul><li>Type-agnostic SF→ec: engine</li><li>Table + visual diagram</li><li>“Needs review” + confidence</li></ul>
+        <div class="demo">Org → shared concepts</div>
+      </div>
+      <div class="pcard">
+        <div class="pn">Phase 2</div><h3>Provenance</h3>
+        <ul><li>5 provenance facts per node</li><li>Click detail panel</li><li>Solid/dashed + legend</li></ul>
+        <div class="demo">Graph is traceable</div>
+      </div>
+      <div class="pcard">
+        <div class="pn">Phase 3</div><h3>Verification</h3>
+        <ul><li>6 blocking + advisory checks</li><li>Check cards + verdict</li><li>Plain reason + fix</li></ul>
+        <div class="demo">Verified / Held gate</div>
+      </div>
+      <div class="pcard">
+        <div class="pn">Phase 4 ★</div><h3>Certificate</h3>
+        <ul><li>Source census vs graph</li><li>HMAC-signed certificate</li><li>Formal doc · PDF · copy ID</li></ul>
+        <div class="demo">The signed proof</div>
+      </div>
+      <div class="pcard">
+        <div class="pn">Phase 5</div><h3>Round out</h3>
+        <ul><li>Lineage view</li><li>Business Spec + manifest</li><li>Overview KPIs</li></ul>
+        <div class="demo">Story complete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO PATH -->
+  <div class="demo-sec">
+    <div class="eyebrow">The “show Ola” demo path</div>
+    <div class="path">
+      <div class="step"><div class="si">🔌</div><b>Connect &amp; Retrieve</b><span>real Salesforce org</span></div>
+      <div class="sep">→</div>
+      <div class="step"><div class="si">🗺</div><b>Concept Mapping</b><span>SF → ec:</span></div>
+      <div class="sep">→</div>
+      <div class="step"><div class="si">🕸</div><b>Knowledge Graph</b><span>with provenance</span></div>
+      <div class="sep">→</div>
+      <div class="step"><div class="si">✅</div><b>Verification</b><span>Verified ✓</span></div>
+      <div class="sep">→</div>
+      <div class="step fin"><div class="si">🏅</div><b>Certificate</b><span>signed proof</span></div>
+    </div>
+    <div class="tagline">“We pull your <em>real Salesforce org</em>, map it to the shared <em>ec:</em> concept model with full provenance, verify it's sound, and hand you a <em>cryptographically signed certificate</em> that the migration was complete, faithful, and compliant.”</div>
+  </div>
+
+  <div class="footer">Metafore Knowledge Graph Builder · Proof-First Implementation Plan · 2026-06-15 · companion to IMPLEMENTATION_PLAN.md &amp; PHOENIX_GAP_ANALYSIS.md</div>
+</body>
+</html>
