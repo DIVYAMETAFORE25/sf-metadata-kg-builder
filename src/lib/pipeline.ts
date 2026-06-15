@@ -113,7 +113,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     primaryOutput: "metafore_business_spec.md",
     route: "/brd",
     icon: FileText,
-    implemented: false,
+    implemented: true,
   },
 ];
 
