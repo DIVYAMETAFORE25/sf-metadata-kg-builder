@@ -8,6 +8,7 @@ import {
   Lock,
   Share2,
   Award,
+  Fingerprint,
   type LucideIcon,
 } from "lucide-react";
 import { PIPELINE_STAGES } from "@/lib/pipeline";
@@ -94,6 +95,7 @@ export default function Sidebar() {
           </span>
         </div>
         <NavItem to="/certificate" icon={Award} label="Certificate" />
+        <NavItem to="/lineage" icon={Fingerprint} label="Lineage" />
 
         <div className="px-3 pb-1 pt-4">
           <span className="eyebrow text-[9px] font-semibold text-gray-400">
