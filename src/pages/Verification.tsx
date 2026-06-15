@@ -127,7 +127,7 @@ export default function Verification() {
           </div>
         </div>
         {verified && (
-          <Button icon={ShieldCheck} onClick={() => navigate("/brd")}>
+          <Button icon={ShieldCheck} onClick={() => navigate("/certificate")}>
             Continue to certificate
           </Button>
         )}

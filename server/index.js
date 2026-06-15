@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import { enrichWithLlm } from "./llm.js";
 import { enrichWithClaude } from "./claude.js";
 import { listOrgs, retrieveOrg, loginOrg, loginWithAuthUrl } from "./retrieve.js";
+import { issueCertificate, verifyCertificate } from "./certificate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -158,6 +159,27 @@ app.post("/api/retrieve", async (req, res) => {
   } catch (err) {
     console.warn(`[metafore-api] retrieve failed: ${err.message}`);
     res.status(502).json({ error: "RETRIEVE_FAILED", message: err.message });
+  }
+});
+
+// --- Migration Completeness Certificate (server-side HMAC signing) ----------
+
+// Hash + sign a reconciliation ledger into a signed certificate.
+app.post("/api/certificate/issue", (req, res) => {
+  try {
+    res.json(issueCertificate(req.body ?? {}));
+  } catch (err) {
+    console.warn(`[metafore-api] certificate issue failed: ${err.message}`);
+    res.status(400).json({ error: "CERT_ISSUE_FAILED", message: err.message });
+  }
+});
+
+// Re-verify a certificate's signature with the server's evidence key.
+app.post("/api/certificate/verify", (req, res) => {
+  try {
+    res.json(verifyCertificate(req.body ?? {}));
+  } catch (err) {
+    res.status(400).json({ error: "CERT_VERIFY_FAILED", message: err.message });
   }
 });
 
