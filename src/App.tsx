@@ -3,6 +3,7 @@ import Overview from "./pages/Overview";
 import UploadPage from "./pages/Upload";
 import MetadataParser from "./pages/MetadataParser";
 import CanonicalJson from "./pages/CanonicalJson";
+import Relationships from "./pages/Relationships";
 import ConceptMapping from "./pages/ConceptMapping";
 import KnowledgeGraph from "./pages/KnowledgeGraph";
 import Verification from "./pages/Verification";
@@ -18,10 +19,7 @@ export default function App() {
       <Route path="/upload" element={<UploadPage />} />
       <Route path="/parser" element={<MetadataParser />} />
       <Route path="/canonical" element={<CanonicalJson />} />
-      <Route
-        path="/relationships"
-        element={<StagePlaceholder stageId="relationships" />}
-      />
+      <Route path="/relationships" element={<Relationships />} />
       <Route path="/classification" element={<ConceptMapping />} />
       <Route path="/graph" element={<KnowledgeGraph />} />
       <Route path="/ontology" element={<Ontology />} />

@@ -62,7 +62,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     primaryOutput: "relationships[] with confidence",
     route: "/relationships",
     icon: GitBranch,
-    implemented: false,
+    implemented: true,
   },
   {
     number: 4,
