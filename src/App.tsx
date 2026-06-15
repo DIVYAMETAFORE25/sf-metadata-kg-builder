@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Overview from "./pages/Overview";
 import UploadPage from "./pages/Upload";
 import MetadataParser from "./pages/MetadataParser";
+import CanonicalJson from "./pages/CanonicalJson";
 import ConceptMapping from "./pages/ConceptMapping";
 import KnowledgeGraph from "./pages/KnowledgeGraph";
 import Verification from "./pages/Verification";
@@ -16,7 +17,7 @@ export default function App() {
       <Route path="/" element={<Overview />} />
       <Route path="/upload" element={<UploadPage />} />
       <Route path="/parser" element={<MetadataParser />} />
-      <Route path="/canonical" element={<StagePlaceholder stageId="canonical" />} />
+      <Route path="/canonical" element={<CanonicalJson />} />
       <Route
         path="/relationships"
         element={<StagePlaceholder stageId="relationships" />}
