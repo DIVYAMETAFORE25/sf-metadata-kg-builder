@@ -100,7 +100,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     primaryOutput: "verification_report.json",
     route: "/validation",
     icon: ShieldCheck,
-    implemented: false,
+    implemented: true,
   },
   {
     number: 7,
