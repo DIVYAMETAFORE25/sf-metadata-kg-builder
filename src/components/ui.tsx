@@ -39,14 +39,18 @@ export function Badge({
 export function Card({
   children,
   className,
+  accent = false,
 }: {
   children: ReactNode;
   className?: string;
+  /** Brand top-accent bar (a clean "official" signature for proof cards). */
+  accent?: boolean;
 }) {
   return (
     <div
       className={cn(
         "rounded-2xl border border-gray-200 bg-white shadow-xs",
+        accent && "border-t-[3px] border-t-brand-600",
         className
       )}
     >

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, ProgressBar, StatTile } from "@/components/ui";
+import PhaseStrip from "@/components/PhaseStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { PIPELINE_STAGES } from "@/lib/pipeline";
 import { cn, formatNumber } from "@/lib/utils";
@@ -47,6 +48,19 @@ export default function Overview() {
           </Button>
         }
       />
+
+      {/* Pipeline map */}
+      <Card accent className="mb-6 p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="eyebrow text-[10px] font-bold text-brand-700">
+            Pipeline
+          </span>
+          <span className="text-xs text-gray-400">
+            Salesforce → ec: concept model → verified → signed certificate
+          </span>
+        </div>
+        <PhaseStrip />
+      </Card>
 
       {/* KPI tiles */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
@@ -138,7 +152,7 @@ export default function Overview() {
       </div>
 
       {/* Parser health */}
-      <Card className="mt-6 p-6">
+      <Card accent className="mt-6 p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Parser Health</h2>
           {hasData && (
