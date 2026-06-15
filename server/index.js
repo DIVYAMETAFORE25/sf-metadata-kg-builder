@@ -5,7 +5,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { enrichWithLlm } from "./llm.js";
 import { enrichWithClaude } from "./claude.js";
-import { listOrgs, retrieveOrg, loginOrg } from "./retrieve.js";
+import { listOrgs, retrieveOrg, loginOrg, loginWithAuthUrl } from "./retrieve.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -117,6 +117,19 @@ app.post("/api/login", async (req, res) => {
   } catch (err) {
     console.warn(`[metafore-api] login failed: ${err.message}`);
     res.status(502).json({ error: "LOGIN_FAILED", message: err.message });
+  }
+});
+
+// Authenticate an org from an SFDX auth URL (headless / Docker-friendly — no
+// browser needed). The URL is generated once on a machine that has a browser.
+app.post("/api/login-url", async (req, res) => {
+  const { alias, authUrl } = req.body ?? {};
+  try {
+    const org = await loginWithAuthUrl({ alias, authUrl });
+    res.json(org);
+  } catch (err) {
+    console.warn(`[metafore-api] auth-url login failed: ${err.message}`);
+    res.status(502).json({ error: "LOGIN_URL_FAILED", message: err.message });
   }
 });
 

@@ -9,6 +9,7 @@ import {
   ServerCog,
   DownloadCloud,
   Plug,
+  KeyRound,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, ErrorNotice } from "@/components/ui";
@@ -17,6 +18,7 @@ import {
   listOrgs,
   retrieveFromOrg,
   loginOrg,
+  loginWithAuthUrl,
   type OrgInfo,
 } from "@/lib/org/client";
 import { cn } from "@/lib/utils";
@@ -62,6 +64,11 @@ export default function UploadPage() {
   const [loginBrowser, setLoginBrowser] = useState<BrowserChoice>("auto");
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
+  // --- Connect via auth URL (headless / Docker) state ---
+  const [authAlias, setAuthAlias] = useState("");
+  const [authUrl, setAuthUrl] = useState("");
+  const [authConnecting, setAuthConnecting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const refreshOrgs = useCallback(async (preferred?: string) => {
     setOrgsLoading(true);
@@ -127,6 +134,21 @@ export default function UploadPage() {
       setConnecting(false);
     }
   }, [newAlias, loginEnv, customUrl, loginBrowser, refreshOrgs]);
+
+  const handleConnectAuthUrl = useCallback(async () => {
+    setAuthConnecting(true);
+    setAuthError(null);
+    try {
+      const alias = authAlias.trim() || "myorg";
+      const result = await loginWithAuthUrl(alias, authUrl);
+      await refreshOrgs(result.alias || alias);
+      setAuthUrl("");
+    } catch (e) {
+      setAuthError((e as Error).message);
+    } finally {
+      setAuthConnecting(false);
+    }
+  }, [authAlias, authUrl, refreshOrgs]);
 
   const orgLabel = (o: OrgInfo) =>
     o.alias && o.username
@@ -509,6 +531,97 @@ export default function UploadPage() {
                       icon={Plug}
                       onClick={handleConnect}
                       disabled={connecting}
+                    >
+                      Try again
+                    </Button>
+                  }
+                />
+              )}
+            </div>
+
+            {/* Auth-URL connect — headless / Docker (no browser in container). */}
+            <div className="mt-5 border-t border-gray-100 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-semibold text-gray-900">
+                  Or connect with an auth URL
+                </p>
+                <Badge tone="brand">works in Docker / headless</Badge>
+              </div>
+              <p className="mt-0.5 text-sm text-gray-500">
+                When the app runs in a container there's no browser to log in
+                with. Generate an auth URL once on your own machine, then paste
+                it here.
+              </p>
+
+              <details className="mt-2 text-xs text-gray-500">
+                <summary className="cursor-pointer font-medium text-gray-600 hover:text-gray-800">
+                  How do I get an auth URL?
+                </summary>
+                <pre className="mt-2 overflow-x-auto rounded-lg bg-gray-900 px-3 py-2.5 text-[11px] leading-relaxed text-gray-100">
+{`# on a machine with a browser:
+sf org login web --alias myorg
+sf org display --target-org myorg --verbose --json
+# copy the "sfdxAuthUrl" value (starts with force://)`}
+                </pre>
+              </details>
+
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[180px_1fr]">
+                <div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    Org nickname
+                  </label>
+                  <input
+                    value={authAlias}
+                    onChange={(e) =>
+                      setAuthAlias(
+                        e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
+                      )
+                    }
+                    placeholder="e.g. my-dev-org"
+                    disabled={authConnecting}
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-xs focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    SFDX auth URL
+                  </label>
+                  <input
+                    value={authUrl}
+                    onChange={(e) => setAuthUrl(e.target.value)}
+                    placeholder="force://PlatformCLI::5Aep...@yourorg.my.salesforce.com"
+                    disabled={authConnecting}
+                    spellCheck={false}
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-xs text-gray-700 shadow-xs focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Button
+                  icon={authConnecting ? Loader2 : KeyRound}
+                  onClick={handleConnectAuthUrl}
+                  disabled={authConnecting || !authUrl.trim()}
+                  className={authConnecting ? "[&_svg]:animate-spin" : ""}
+                >
+                  {authConnecting ? "Connecting…" : "Connect with auth URL"}
+                </Button>
+                <span className="text-xs text-gray-400">
+                  Stored securely server-side; the org then appears in the
+                  dropdown above.
+                </span>
+              </div>
+
+              {authError && (
+                <ErrorNotice
+                  title="Auth-URL connection failed"
+                  message={authError}
+                  action={
+                    <Button
+                      variant="secondary"
+                      icon={KeyRound}
+                      onClick={handleConnectAuthUrl}
+                      disabled={authConnecting}
                     >
                       Try again
                     </Button>
