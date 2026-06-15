@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Overview from "./pages/Overview";
 import UploadPage from "./pages/Upload";
 import MetadataParser from "./pages/MetadataParser";
+import ConceptMapping from "./pages/ConceptMapping";
 import KnowledgeGraph from "./pages/KnowledgeGraph";
 import Ontology from "./pages/Ontology";
 import StagePlaceholder from "./pages/StagePlaceholder";
@@ -18,10 +19,7 @@ export default function App() {
         path="/relationships"
         element={<StagePlaceholder stageId="relationships" />}
       />
-      <Route
-        path="/classification"
-        element={<StagePlaceholder stageId="classification" />}
-      />
+      <Route path="/classification" element={<ConceptMapping />} />
       <Route path="/graph" element={<KnowledgeGraph />} />
       <Route path="/ontology" element={<Ontology />} />
       <Route

@@ -68,13 +68,14 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     number: 4,
     id: "classification",
     code: "STAGE 04",
-    name: "Metafore Classifier",
+    name: "Concept Mapping",
     short: "Classification",
-    description: "Maps Salesforce artifacts to Metafore architecture layers.",
-    primaryOutput: "classified artifact set",
+    description:
+      "Maps each Salesforce object to a shared ec: business concept, flagging anything uncertain for review.",
+    primaryOutput: "concept_mappings.json",
     route: "/classification",
     icon: Layers,
-    implemented: false,
+    implemented: true,
   },
   {
     number: 5,
