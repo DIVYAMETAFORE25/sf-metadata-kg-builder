@@ -1,0 +1,140 @@
+# =====================================================================
+# Metafore Phoenix — EGI Enterprise Concept Extensions (ecx:)
+# =====================================================================
+#
+# Version:    1.0.0
+# Namespace:  https://ontology.metafore.ai/ecx#
+# Profile:    OWL 2 DL  ·  Serialization: Turtle
+#
+# ec: is the clean public face (5 layers). ecx: carries the richness
+# the backing SaaS Application Ontology (saas/1.0#) models but for which
+# ec: has no public peer — so a Replace cutover via Maker can still walk
+# field length, sharing mode, rollups, polymorphic discriminators, the
+# Salesforce save-order pipeline, etc. without polluting ec-core.
+#
+# Everything here is OPTIONAL and ADDITIVE: a conformant ec: graph never
+# requires an ecx: property. SHACL (shapes-ec.ttl) targets ec: only;
+# audit queries may read ecx: for advisory checks.
+# =====================================================================
+
+@prefix ec:   <https://ontology.metafore.ai/ec#> .
+@prefix ecx:  <https://ontology.metafore.ai/ecx#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+<https://ontology.metafore.ai/ecx>
+    a owl:Ontology ;
+    owl:imports <https://ontology.metafore.ai/ec> ;
+    dct:title   "Metafore EGI — Enterprise Concept Extensions" ;
+    dct:description "Additive richness properties bridging saas/1.0 detail onto ec: instances. Compatible with ec-core >=1.0.0 <2.0.0." ;
+    owl:versionInfo "1.1.0" .
+
+# ---------------------------------------------------------------------
+# Native-source provenance (used by the console extraction stream)
+# ---------------------------------------------------------------------
+ecx:nativeKind a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "native artifact kind" ;
+    rdfs:comment "Vendor-native kind label, e.g. sObject | Apex | Flow | Table | BusinessRule | BusinessObject | BusinessProcess." .
+ecx:nativeType a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "native field/type string (pre-XSD)" .
+
+# ---------------------------------------------------------------------
+# Reified provenance + confidence  (Proof layer · P1)
+# ---------------------------------------------------------------------
+# Every structural ec: node (Entity/Field/Relationship/Process/Rule/Role/
+# SharingRule/Record/Stream/Variant) carries WHERE it came from and HOW the
+# extraction was made — so lineage is a single SPARQL hop, and the completeness
+# certificate can attribute every materialized triple back to a source artifact.
+# Additive + advisory: SHACL (shapes-ec.ttl) never requires these; the
+# reconciliation tool (scripts/reconcile.py) reads them for the lineage census.
+ecx:sourceArtifact a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "source artifact path" ;
+    rdfs:comment "Vendor-native identity this ec: node was derived from, e.g. 'Account.Industry' | 'Fn_CaseAutoCloser' | 'cmdb_ci_server'." .
+ecx:mappedBy a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "mapped by" ;
+    rdfs:comment "The adapter/rule (and version) that produced this node, e.g. 'salesforce-adapter@1.0.0'." .
+ecx:confidence a owl:DatatypeProperty ; rdfs:range xsd:decimal ;
+    rdfs:label "extraction confidence" ;
+    rdfs:comment "0.00–1.00. 1.00 = mechanical/deterministic map; <1.00 = inferred (heuristic parse of code) or synthesized (no source peer, e.g. a synthesized surrogate key)." .
+ecx:provenanceStatus a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "provenance status" ;
+    rdfs:comment "deterministic | inferred | synthesized | human-confirmed. Drives the confidence floor in the lineage census + mapping-copilot review queue." .
+ecx:extractedInRun a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "extracted in run" ;
+    rdfs:comment "Run id that materialized this node (live-run only; absent in version-pinned goldens)." .
+
+# ---------------------------------------------------------------------
+# Field richness  (ec:Field)
+# ---------------------------------------------------------------------
+ecx:isFormulaField a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:boolean ; rdfs:label "is formula field" .
+ecx:formulaExpression a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:string ; rdfs:label "formula expression" .
+ecx:isRollupSummary a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:boolean ; rdfs:label "is rollup summary" .
+ecx:rollupSpec a owl:ObjectProperty ; rdfs:domain ec:Field ; rdfs:range ecx:RollupSpec ; rdfs:label "rollup spec" .
+ecx:fieldLength a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:integer ; rdfs:label "field length" .
+ecx:fieldScale a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:integer ; rdfs:label "field scale" .
+ecx:encrypted a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:boolean ; rdfs:label "encrypted (Shield)" .
+ecx:trackHistory a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:boolean ; rdfs:label "tracks history" .
+ecx:externalId a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:boolean ; rdfs:label "is external id" .
+ecx:helpText a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:string ; rdfs:label "help text" .
+ecx:defaultValueExpression a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:string ; rdfs:label "default value expression" .
+ecx:effectiveDated a owl:DatatypeProperty ; rdfs:domain ec:Field ; rdfs:range xsd:boolean ;
+    rdfs:label "effective-dated (Workday)" ;
+    rdfs:comment "Workday business-object fields are effective-dated; modeled as a field flag, not a new class." .
+
+ecx:RollupSpec a owl:Class ; rdfs:label "Rollup Specification" .
+ecx:rollupChildEntity a owl:ObjectProperty ; rdfs:domain ecx:RollupSpec ; rdfs:range ec:Entity ; rdfs:label "rollup child entity" .
+ecx:rollupChildField a owl:ObjectProperty ; rdfs:domain ecx:RollupSpec ; rdfs:range ec:Field ; rdfs:label "rollup child field" .
+ecx:rollupAggregation a owl:DatatypeProperty ; rdfs:domain ecx:RollupSpec ; rdfs:range xsd:string ; rdfs:label "aggregation (COUNT/SUM/MIN/MAX)" .
+ecx:rollupFilter a owl:DatatypeProperty ; rdfs:domain ecx:RollupSpec ; rdfs:range xsd:string ; rdfs:label "rollup filter expression" .
+
+# ---------------------------------------------------------------------
+# Entity richness  (ec:Entity)
+# ---------------------------------------------------------------------
+ecx:storesPII a owl:DatatypeProperty ; rdfs:domain ec:Entity ; rdfs:range xsd:boolean ; rdfs:label "stores PII" .
+ecx:isMetadataEntity a owl:DatatypeProperty ; rdfs:domain ec:Entity ; rdfs:range xsd:boolean ; rdfs:label "is metadata entity (CMT/Custom Setting)" .
+ecx:hasSaveOrderPipeline a owl:DatatypeProperty ; rdfs:domain ec:Entity ; rdfs:range xsd:string ;
+    rdfs:label "save-order pipeline ref" ;
+    rdfs:comment "Salesforce save-order pipeline is saas-native (no ec: peer); referenced here as an advisory IRI/label. Drives advisory audit A-15." .
+
+# ---------------------------------------------------------------------
+# Relationship richness  (ec:Relationship)
+# ---------------------------------------------------------------------
+ecx:discriminator a owl:DatatypeProperty ; rdfs:domain ec:Relationship ; rdfs:range xsd:string ;
+    rdfs:label "polymorphic discriminator field" ;
+    rdfs:comment "Field carrying the typed reference for a polymorphic relationship (WhatId/WhoId/OwnerId)." .
+ecx:cascadeDelete a owl:DatatypeProperty ; rdfs:domain ec:Relationship ; rdfs:range xsd:boolean ; rdfs:label "cascade delete" .
+ecx:reparentable a owl:DatatypeProperty ; rdfs:domain ec:Relationship ; rdfs:range xsd:boolean ; rdfs:label "reparentable" .
+ecx:inheritsSharing a owl:DatatypeProperty ; rdfs:domain ec:Relationship ; rdfs:range xsd:boolean ; rdfs:label "inherits sharing (master-detail)" .
+ecx:relationshipKind a owl:DatatypeProperty ; rdfs:domain ec:Relationship ; rdfs:range xsd:string ;
+    rdfs:label "native relationship kind" ;
+    rdfs:comment "Lookup | MasterDetail | Hierarchical | ExternalLookup | IndirectLookup | Polymorphic." .
+
+# ---------------------------------------------------------------------
+# Behavior richness  (ec:BehaviorRule / ec:Process)
+# ---------------------------------------------------------------------
+ecx:sharingMode a owl:DatatypeProperty ; rdfs:domain ec:BehaviorRule ; rdfs:range xsd:string ;
+    rdfs:label "Apex sharing mode" ;
+    rdfs:comment "with | without | inherited. Drives risk audit A-22 (without-sharing + PII)." .
+ecx:writesTo a owl:ObjectProperty ; rdfs:domain ec:BehaviorRule ; rdfs:range ec:Entity ; rdfs:label "writes to entity" .
+
+# ---------------------------------------------------------------------
+# Approval e-signature  (ec:AuditEvent)  · Wave L1b
+# ---------------------------------------------------------------------
+ecx:approvalSignature a owl:DatatypeProperty ; rdfs:domain ec:AuditEvent ; rdfs:range xsd:string ;
+    rdfs:label "approval e-signature" ;
+    rdfs:comment "Hex HMAC-SHA256 over `runId|phase|action|operator|summaryHash|at` keyed by PHOENIX_CERT_KEY (the evidence key, shared with the completeness certificate). Binds the gate decision to the exact PhaseSummary the operator approved; offline-verifiable." .
+
+# ---------------------------------------------------------------------
+# Permission richness  (ec:Permission / ec:Role)
+# ---------------------------------------------------------------------
+ecx:permissionSet a owl:ObjectProperty ; rdfs:label "belongs to permission set" ;
+    rdfs:comment "Groups ec:Permission instances into a named bundle (SFDC PermissionSet / Workday Security Group policy)." .
+ecx:fieldAccessKind a owl:DatatypeProperty ; rdfs:domain ec:Permission ; rdfs:range xsd:string ;
+    rdfs:label "field access kind (ReadOnly/ReadEdit)" .
+ecx:accessLevel a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "access level (Read/ReadWrite)" .
+
+# =====================================================================
+# END OF ecx:
+# =====================================================================

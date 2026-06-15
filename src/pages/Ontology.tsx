@@ -14,9 +14,10 @@ import {
   X,
   Download,
   Network,
+  Sparkles,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card } from "@/components/ui";
+import { Badge, Button, Card, InfoTip } from "@/components/ui";
 import GraphCanvas from "@/components/graph/GraphCanvas";
 import { usePipeline } from "@/store/PipelineContext";
 import { cn, downloadJson, formatNumber } from "@/lib/utils";
@@ -34,6 +35,10 @@ import {
   type ParsedOntology,
   type OntologyBuildResult,
 } from "@/lib/ontology-import";
+import {
+  EC_CONCEPT_MODEL,
+  type OntologyPreset,
+} from "@/lib/ontology-import/presets";
 import type { KnowledgeGraph } from "@/lib/graph";
 
 /** SVG canvas size for the schema diagram. */
@@ -123,15 +128,14 @@ export default function Ontology() {
   const [instanceGraph, setInstanceGraph] = useState<KnowledgeGraph | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const handleFiles = useCallback(
-    async (files: FileList | File[]) => {
-      const file = Array.from(files)[0];
-      if (!file) return;
+  // Shared ingest: parse an ontology (from an upload OR a built-in preset) and
+  // make it the active target vocabulary for the whole pipeline.
+  const ingestOntology = useCallback(
+    (sourceName: string, text: string) => {
       setImporting(true);
       setImportError(null);
       try {
-        const text = await file.text();
-        const parsed = parseOntologyFile(file.name, text);
+        const parsed = parseOntologyFile(sourceName, text);
         if (
           !parsed.classes.length &&
           !parsed.properties.length &&
@@ -150,9 +154,7 @@ export default function Ontology() {
         // Render the ontology's own instance graph (individuals + relationships)
         // directly — this needs no Salesforce metadata.
         setInstanceGraph(
-          parsed.individuals.length
-            ? buildOntologyInstanceGraph(parsed)
-            : null
+          parsed.individuals.length ? buildOntologyInstanceGraph(parsed) : null
         );
         // If metadata is already parsed, also build the metadata-projected graph.
         if (metadata) {
@@ -172,6 +174,23 @@ export default function Ontology() {
       }
     },
     [metadata, setOntology]
+  );
+
+  const handleFiles = useCallback(
+    async (files: FileList | File[]) => {
+      const file = Array.from(files)[0];
+      if (!file) return;
+      const text = await file.text();
+      ingestOntology(file.name, text);
+    },
+    [ingestOntology]
+  );
+
+  // Load a bundled preset (e.g. the Metafore ec: concept model) as the target
+  // vocabulary — same path as an upload, no file needed.
+  const loadPreset = useCallback(
+    (preset: OntologyPreset) => ingestOntology(preset.fileName, preset.text),
+    [ingestOntology]
   );
 
   const clearImport = () => {
@@ -317,6 +336,37 @@ export default function Ontology() {
           rebuilt against your ontology — Salesforce artifacts are mapped onto its
           classes and related using its object properties.
         </p>
+
+        {/* Headline preset: the Metafore ec: concept model as target vocabulary. */}
+        {!imported && (
+          <div className="mt-3 flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
+                <Sparkles size={16} />
+              </span>
+              <div>
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                  Load the {EC_CONCEPT_MODEL.title}
+                  <InfoTip
+                    text="The shared Enterprise Concept vocabulary every system maps onto. Our verification checks and the Migration Completeness Certificate are proven against this model."
+                  />
+                </div>
+                <p className="mt-0.5 text-xs text-gray-600">
+                  {EC_CONCEPT_MODEL.description}
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="primary"
+              icon={Sparkles}
+              className="shrink-0"
+              disabled={importing}
+              onClick={() => loadPreset(EC_CONCEPT_MODEL)}
+            >
+              Load concept model
+            </Button>
+          </div>
+        )}
 
         {!imported ? (
           <div
