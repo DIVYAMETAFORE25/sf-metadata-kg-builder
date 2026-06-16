@@ -36,7 +36,7 @@ Layered on the existing app; no rewrite.
 
 **Deferred (next waves):** AI mapping copilot · approval gates + runs · auth/RBAC · Knowledge Fabric (multi-vendor) · second adapter · full cutover/MCP.
 
-**Background docs:** [TEAM_EXPLAINER](docs/TEAM_EXPLAINER.md) · [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md) · [PHOENIX_GAP_ANALYSIS](docs/PHOENIX_GAP_ANALYSIS.md)
+**Background docs:** [PROJECT BRIEF](docs/PHOENIX_V2_BRIEF.md) (context + next actions + AI/PPT context pack) · [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md) · [PHOENIX_GAP_ANALYSIS](docs/PHOENIX_GAP_ANALYSIS.md)
 
 ---
 
