@@ -1,23 +1,57 @@
 # Metafore — Salesforce Metadata → Knowledge Graph
 
-A web application that ingests a Salesforce metadata bundle and runs it through a
-multi-stage pipeline that turns raw org metadata into a Metafore-ready knowledge
-graph and BRD draft.
+A web app that ingests a Salesforce org and turns it into a Metafore-ready
+**knowledge graph** — ending in a cryptographically **signed Migration
+Completeness Certificate**.
 
-This repository currently implements **Stage 1 — Metadata Parser** and scaffolds
-the full pipeline outline (Stages 2–7).
+---
+
+# 🔶 Phoenix V2 — proof-first build (this branch)
+
+This branch aligns the app to Metafore Phoenix's shared **`ec:`** concept model and
+adds the proof layer. **Every pipeline stage is now built — no locked tabs.**
+Layered on the existing app; no rewrite.
+
+**Demo path:** `Connect & Retrieve → Concept Mapping → Knowledge Graph → Verification → Certificate`
+
+![Plan — sidebar before/after, decisions, phases, demo path](docs/plan_visual.png)
+
+![What's ours / borrowed / changed](docs/delta_visual.png)
+
+### Current state — implemented
+
+> Verified: TypeScript typecheck · production build · 15/15 routes 200 · 16 engine tests · live certificate issue / verify / tamper.
+
+- [x] **Phase 0** — Adopt `ec:` vocabulary, tab renames (Verification, Business Spec), plain-English glossary
+- [x] **Phase 1** — Concept Mapping (Stage 4): SF object → `ec:` concept, confidence, "Needs review"
+- [x] **Phase 2** — Node provenance on the Knowledge Graph (origin trail, solid/dashed)
+- [x] **Phase 3** — Verification gate (6 blocking + advisory checks → Verified / Held)
+- [x] **Phase 4** — Signed **Migration Completeness Certificate** (reconciliation + HMAC, tamper-evident)
+- [x] **Phase 5** — UI polish (accent cards + pipeline phase strip)
+- [x] **Phase 6** — Canonical JSON model (Stage 2)
+- [x] **Phase 7** — Relationship Inference (Stage 3)
+- [x] **Phase 8** — Business Spec + cutover manifest (Stage 7)
+- [x] **Phase 9** — Lineage view + Overview migration-status KPIs
+- [x] **Infra** — `sf` CLI in the api image · auth-URL connect (headless/Docker) · Claude Sonnet env
+
+**Deferred (next waves):** AI mapping copilot · approval gates + runs · auth/RBAC · Knowledge Fabric (multi-vendor) · second adapter · full cutover/MCP.
+
+**Background docs:** [PROJECT BRIEF](docs/PHOENIX_V2_BRIEF.md) (context + next actions + AI/PPT context pack) · [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md) · [PHOENIX_GAP_ANALYSIS](docs/PHOENIX_GAP_ANALYSIS.md)
+
+---
 
 ## Pipeline
 
 ```
 Raw Salesforce metadata
-  -> Stage 1  Metadata Parser            (implemented)
-  -> Stage 2  Canonical JSON Builder     (planned)
-  -> Stage 3  Relationship Inference     (planned)
-  -> Stage 4  Metafore Classifier        (planned)
-  -> Stage 5  Knowledge Graph Generator  (planned)
-  -> Stage 6  Graph Validator            (planned)
-  -> Stage 7  BRD View Generator         (planned)
+  -> Stage 1  Metadata Parser              (built)
+  -> Stage 2  Canonical JSON Builder       (built)
+  -> Stage 3  Relationship Inference       (built)
+  -> Stage 4  Concept Mapping  (SF -> ec:) (built)
+  -> Stage 5  Knowledge Graph + provenance (built)
+  -> Stage 6  Verification gate            (built)
+  -> Stage 7  Business Spec + manifest     (built)
+  Proof:  Migration Completeness Certificate  +  Lineage   (built)
 ```
 
 ## Stage 1 — Metadata Parser
@@ -111,11 +145,13 @@ npm install && npm run dev          # http://localhost:5173
 ## Docker
 
 `docker compose` runs both the nginx-served frontend and the API. nginx proxies
-`/api/*` to the `api` service, which reads `OPENAI_API_KEY` from the root `.env`.
+`/api/*` to the `api` service, which reads the LLM key (Claude by default) and
+`PHOENIX_CERT_KEY` from the root `.env`. The api image bundles the Salesforce CLI
+so live org connect/retrieve works in the container.
 
 ```bash
-cp .env.example .env                # add your OPENAI_API_KEY
-docker compose up --build           # http://localhost:8080
+cp .env.example .env                # add your ANTHROPIC_API_KEY (Claude Sonnet)
+docker compose up -d --build        # http://localhost:8090
 ```
 
 Run the hot-reload dev server in a container instead:
@@ -128,5 +164,5 @@ Services:
 
 | Service | URL | Purpose |
 |---|---|---|
-| `web` | http://localhost:8080 | Static frontend (nginx) + `/api` proxy |
-| `api` | http://localhost:8787 | OpenAI enrichment proxy |
+| `web` | http://localhost:8090 | Static frontend (nginx) + `/api` proxy |
+| `api` | http://localhost:8787 | LLM enrichment · org retrieval (sf CLI) · certificate signing |

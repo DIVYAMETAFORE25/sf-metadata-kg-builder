@@ -23,11 +23,17 @@ services:
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-opus-4-8}
+      # Evidence key that signs the Migration Completeness Certificate.
+      - PHOENIX_CERT_KEY=${PHOENIX_CERT_KEY:-phoenix-dev-cert-key-change-me}
       - PORT=8787
     expose:
       - "8787"
     ports:
       - "8787:8787"
+    # Persist sf CLI auth (orgs connected via auth URL) across restarts.
+    volumes:
+      - sf-auth:/root/.sfdx
+      - sf-config:/root/.sf
     restart: unless-stopped
 
   # Optional hot-reload dev server.
@@ -42,3 +48,7 @@ services:
     volumes:
       - ./:/app
       - /app/node_modules
+
+volumes:
+  sf-auth:
+  sf-config:

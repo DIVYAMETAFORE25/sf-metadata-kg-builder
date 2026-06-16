@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --brand:#4338ca; --brand2:#6366f1; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+    --green:#16a34a; --amber:#d97706; --new:#7c3aed; --red:#dc2626; --teal:#0d9488;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:'Segoe UI',Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink);
+       width:1480px; padding:40px 44px 48px;}
+  .eyebrow{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--brand2);}
+  h1{font-size:29px; font-weight:800; letter-spacing:-.02em; margin-top:4px;}
+  .sub{font-size:14px; color:var(--muted); margin-top:6px;}
+  .cols{display:flex; gap:20px; margin-top:30px; align-items:stretch;}
+  .col{flex:1; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:0 0 18px; overflow:hidden;
+       box-shadow:0 1px 2px rgba(15,23,42,.04); display:flex; flex-direction:column;}
+  .hd{padding:16px 18px 14px; color:#fff;}
+  .hd .ic{font-size:20px;}
+  .hd h2{font-size:15px; font-weight:800; margin-top:4px; letter-spacing:-.01em;}
+  .hd p{font-size:11px; opacity:.92; margin-top:3px; font-weight:500;}
+  .c-better .hd{background:linear-gradient(135deg,#0d9488,#0f766e);}
+  .c-taken .hd{background:linear-gradient(135deg,#4338ca,#6366f1);}
+  .c-added .hd{background:linear-gradient(135deg,#7c3aed,#9333ea);}
+  .c-drop .hd{background:linear-gradient(135deg,#475569,#334155);}
+  ul{list-style:none; padding:14px 16px 0; font-size:12px; line-height:1.5; color:#334155;}
+  li{position:relative; padding:7px 0 7px 22px; border-bottom:1px solid #f1f5f9;}
+  li:last-child{border-bottom:none;}
+  li .mk{position:absolute; left:0; top:7px; font-size:13px; font-weight:800;}
+  .c-better .mk{color:var(--teal);} .c-taken .mk{color:var(--brand2);}
+  .c-added .mk{color:var(--new);} .c-drop .mk{color:#94a3b8;}
+  li b{color:var(--ink); font-weight:700;}
+  li .why{display:block; font-size:10.5px; color:var(--muted); margin-top:1px;}
+  .tag{display:inline-block; font-size:9px; font-weight:800; padding:1px 6px; border-radius:999px; margin-left:5px; vertical-align:middle;}
+  .tg-now{background:#dcfce7; color:var(--green);} .tg-later{background:#fef3c7; color:var(--amber);}
+  .tg-up{background:#ede9fe; color:var(--new);} .tg-new{background:var(--new); color:#fff;}
+  .verdict{margin-top:26px; background:#fff; border:1px dashed var(--brand2); border-radius:16px; padding:18px 22px;
+           font-size:14px; line-height:1.55; color:#334155;}
+  .verdict b{color:var(--brand);}
+  .footer{margin-top:24px; font-size:11px; color:#94a3b8; border-top:1px solid var(--line); padding-top:12px;}
+</style>
+</head>
+<body>
+  <div class="eyebrow">Metafore · Our app vs Ori's Phoenix</div>
+  <h1>Clear picture — what's ours, what's borrowed, what changes</h1>
+  <div class="sub">We don't rebuild Phoenix. We <b>keep our edge</b>, <b>borrow his proven assets</b>, and <b>add/​update tabs</b> on top of the app we already have. <span class="tag tg-now">NOW</span> = this wave · <span class="tag tg-later">LATER</span> = post-Ola.</div>
+
+  <div class="cols">
+    <!-- WHAT WE HAVE BETTER -->
+    <div class="col c-better">
+      <div class="hd"><div class="ic">★</div><h2>What WE have (our edge)</h2><p>Keep &amp; lead with these — Ori's spec marks some as deferred</p></div>
+      <ul>
+        <li><span class="mk">✓</span><b>Live Salesforce connect + retrieve</b><span class="why">working now via sf CLI; his live mode exists but his bar is fixtures-first</span></li>
+        <li><span class="mk">✓</span><b>Hybrid rule + LLM confidence</b><span class="why">noisy-OR scoring; his LLM suggestion provider is DEFERRED</span></li>
+        <li><span class="mk">✓</span><b>Professional, clear error UX</b><span class="why">friendly messages + ErrorNotice + actionable suggestions</span></li>
+        <li><span class="mk">✓</span><b>Focused single-vendor UX</b><span class="why">simpler than a 9-route migration console for a SF client demo</span></li>
+        <li><span class="mk">✓</span><b>TTL ontology importer</b><span class="why">lets us ingest ec: directly — no rework</span></li>
+        <li><span class="mk">✓</span><b>Client-readable BRD output</b><span class="why">a real business artifact to hand over</span></li>
+      </ul>
+    </div>
+
+    <!-- TAKEN FROM ORI -->
+    <div class="col c-taken">
+      <div class="hd"><div class="ic">📦</div><h2>TAKEN from Ori (doc + app)</h2><p>Proven assets we lift instead of rebuilding</p></div>
+      <ul>
+        <li><span class="mk">↘</span><b>ec: ontology files</b> <span class="tag tg-now">NOW</span><span class="why">ec-core.ttl + ec-ext.ttl = our target vocabulary</span></li>
+        <li><span class="mk">↘</span><b>SHACL shapes (subset)</b> <span class="tag tg-now">NOW</span><span class="why">basis for the Verification checks; grow to 17</span></li>
+        <li><span class="mk">↘</span><b>Certificate scheme</b> <span class="tag tg-now">NOW</span><span class="why">HMAC reconciliation cert — our headline</span></li>
+        <li><span class="mk">↘</span><b>Terminology</b> <span class="tag tg-now">NOW</span><span class="why">“Completeness Certificate”, Complete/Faithful/Compliant, Verified/Held</span></li>
+        <li><span class="mk">↘</span><b>Provenance model</b> <span class="tag tg-now">NOW</span><span class="why">the 5 ecx: facts per node</span></li>
+        <li><span class="mk">↘</span><b>Reconciliation idea</b> <span class="tag tg-now">NOW</span><span class="why">independent source census vs graph</span></li>
+        <li><span class="mk">↘</span><b>Knowledge Fabric look</b> <span class="tag tg-later">LATER</span><span class="why">multi-vendor convergence view</span></li>
+        <li><span class="mk">↘</span><b>Runs + approval gates</b> <span class="tag tg-later">LATER</span><span class="why">migration-run concept + human gate</span></li>
+      </ul>
+    </div>
+
+    <!-- ADDED / UPDATED -->
+    <div class="col c-added">
+      <div class="hd"><div class="ic">＋</div><h2>ADDED / UPDATED in our app</h2><p>New tabs, plus stubs filled &amp; tabs renamed</p></div>
+      <ul>
+        <li><span class="mk">+</span><b>Certificate tab</b> <span class="tag tg-new">NEW</span><span class="why">signed proof + formal downloadable doc</span></li>
+        <li><span class="mk">+</span><b>Lineage tab</b> <span class="tag tg-new">NEW</span><span class="why">per-node origin + coverage census</span></li>
+        <li><span class="mk">+</span><b>Proof nav group</b> <span class="tag tg-new">NEW</span><span class="why">groups Certificate + Lineage</span></li>
+        <li><span class="mk">+</span><b>Provenance panel on graph</b> <span class="tag tg-new">NEW</span><span class="why">click panel · solid/dashed borders + legend</span></li>
+        <li><span class="mk">↻</span><b>Validation → Verification</b> <span class="tag tg-up">UPD</span><span class="why">renamed + built (hybrid blocking + advisory)</span></li>
+        <li><span class="mk">↻</span><b>BRD Output → Business Spec</b> <span class="tag tg-up">UPD</span><span class="why">renamed + built + manifest export</span></li>
+        <li><span class="mk">↻</span><b>Classification → Concept Mapping</b> <span class="tag tg-up">UPD</span><span class="why">stub filled: SF→ec: table + diagram</span></li>
+        <li><span class="mk">↻</span><b>Canonical JSON + Relationships</b> <span class="tag tg-up">UPD</span><span class="why">stubs filled</span></li>
+        <li><span class="mk">↻</span><b>Upload → Connect &amp; Retrieve</b> <span class="tag tg-up">UPD</span><span class="why">+ “what was pulled” summary</span></li>
+        <li><span class="mk">↻</span><b>Ontology tab + Overview</b> <span class="tag tg-up">UPD</span><span class="why">load ec: as target · KPI row</span></li>
+      </ul>
+    </div>
+
+    <!-- SUBTRACTED / NOT DOING -->
+    <div class="col c-drop">
+      <div class="hd"><div class="ic">－</div><h2>NOT doing (now) / dropped</h2><p>Conscious cuts to stay focused on the Ola demo</p></div>
+      <ul>
+        <li><span class="mk">✕</span><b>Ori's 7-phase pipeline</b><span class="why">keep our 7 stages — no refactor</span></li>
+        <li><span class="mk">✕</span><b>Full 9-route console reskin</b><span class="why">our UI is fine; borrow Fabric look later</span></li>
+        <li><span class="mk">✕</span><b>Multi-vendor now</b> <span class="tag tg-later">LATER</span><span class="why">Salesforce first; fabric expands after</span></li>
+        <li><span class="mk">✕</span><b>Auth / RBAC / SoD</b> <span class="tag tg-later">LATER</span><span class="why">invisible in a demo; next wave</span></li>
+        <li><span class="mk">✕</span><b>Postgres + SSE resume</b> <span class="tag tg-later">LATER</span><span class="why">in-app/SQLite is enough for now</span></li>
+        <li><span class="mk">✕</span><b>All 17 SHACL shapes</b><span class="why">ship 6 blocking, grow over time</span></li>
+        <li><span class="mk">✕</span><b>Cutover / MCP to platform</b> <span class="tag tg-later">LATER</span><span class="why">manifest export is the stepping stone</span></li>
+        <li><span class="mk">✕</span><b>Tagline change</b><span class="why">keep “Knowledge Graph” (your call)</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <b>Net:</b> our credible play is <b>depth on the Salesforce path + the proof layer</b> — reusing the two assets Phoenix itself defers (live retrieve + hybrid confidence), borrowing his ontology / shapes / certificate so we don't reinvent them, and turning our viewer into a <b>proof tool</b> with one new headline tab. No rewrite — everything layers on the app we have.
+  </div>
+
+  <div class="footer">Metafore Knowledge Graph Builder · Delta vs Metafore Phoenix · 2026-06-15 · companion to IMPLEMENTATION_PLAN.md &amp; PHOENIX_GAP_ANALYSIS.md</div>
+</body>
+</html>

@@ -5,7 +5,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { enrichWithLlm } from "./llm.js";
 import { enrichWithClaude } from "./claude.js";
-import { listOrgs, retrieveOrg, loginOrg } from "./retrieve.js";
+import { listOrgs, retrieveOrg, loginOrg, loginWithAuthUrl } from "./retrieve.js";
+import { issueCertificate, verifyCertificate } from "./certificate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -120,6 +121,19 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
+// Authenticate an org from an SFDX auth URL (headless / Docker-friendly — no
+// browser needed). The URL is generated once on a machine that has a browser.
+app.post("/api/login-url", async (req, res) => {
+  const { alias, authUrl } = req.body ?? {};
+  try {
+    const org = await loginWithAuthUrl({ alias, authUrl });
+    res.json(org);
+  } catch (err) {
+    console.warn(`[metafore-api] auth-url login failed: ${err.message}`);
+    res.status(502).json({ error: "LOGIN_URL_FAILED", message: err.message });
+  }
+});
+
 // List the orgs the user has authenticated via the sf CLI.
 app.get("/api/orgs", async (_req, res) => {
   try {
@@ -145,6 +159,27 @@ app.post("/api/retrieve", async (req, res) => {
   } catch (err) {
     console.warn(`[metafore-api] retrieve failed: ${err.message}`);
     res.status(502).json({ error: "RETRIEVE_FAILED", message: err.message });
+  }
+});
+
+// --- Migration Completeness Certificate (server-side HMAC signing) ----------
+
+// Hash + sign a reconciliation ledger into a signed certificate.
+app.post("/api/certificate/issue", (req, res) => {
+  try {
+    res.json(issueCertificate(req.body ?? {}));
+  } catch (err) {
+    console.warn(`[metafore-api] certificate issue failed: ${err.message}`);
+    res.status(400).json({ error: "CERT_ISSUE_FAILED", message: err.message });
+  }
+});
+
+// Re-verify a certificate's signature with the server's evidence key.
+app.post("/api/certificate/verify", (req, res) => {
+  try {
+    res.json(verifyCertificate(req.body ?? {}));
+  } catch (err) {
+    res.status(400).json({ error: "CERT_VERIFY_FAILED", message: err.message });
   }
 });
 

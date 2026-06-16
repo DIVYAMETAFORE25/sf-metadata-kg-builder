@@ -58,6 +58,24 @@ export async function loginOrg(
   return (await res.json()) as LoginResult;
 }
 
+/**
+ * Authenticate an org from an SFDX auth URL (`force://...`). Works in headless /
+ * Docker deployments where no browser is available — the URL is generated once
+ * on a machine that has a browser.
+ */
+export async function loginWithAuthUrl(
+  alias: string,
+  authUrl: string
+): Promise<LoginResult> {
+  const res = await fetch("/api/login-url", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ alias, authUrl }),
+  });
+  if (!res.ok) throw new Error(await readError(res, "Auth-URL login failed"));
+  return (await res.json()) as LoginResult;
+}
+
 /** List orgs the user has logged into via `sf org login`. */
 export async function listOrgs(): Promise<OrgInfo[]> {
   const res = await fetch("/api/orgs");

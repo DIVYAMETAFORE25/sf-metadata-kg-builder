@@ -1,0 +1,417 @@
+# =====================================================================
+# Metafore Phoenix — EGI Enterprise Concept (ec:) Core Ontology
+# =====================================================================
+#
+# Version:       1.0.0
+# Namespace:     https://ontology.metafore.ai/ec#
+# Profile:       OWL 2 DL  ·  Serialization: Turtle
+# Source:        Metafore-Phoenix-Spec.docx §03 (the five layers) and §09
+#                (the audit-event class).
+#
+# This is the PUBLIC-FACING target vocabulary every adapter writes to.
+# The materializer emits ec: triples; SHACL (validation/shapes-ec.ttl)
+# runs against ec:. The richer SaaS Application Ontology (saas/1.0#) is
+# the BACKING TBox, joined to ec: by ontology/ec-saas-bridge.ttl — it is
+# NOT the stored vocabulary. Richness that ec: has no public peer for is
+# carried on ecx: properties (ontology/ec-ext.ttl).
+#
+# The ontology is organized into five orthogonal layers. An instance in
+# one layer references instances in any other via typed properties.
+# =====================================================================
+
+@prefix ec:   <https://ontology.metafore.ai/ec#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+# ---------------------------------------------------------------------
+# Ontology metadata
+# ---------------------------------------------------------------------
+<https://ontology.metafore.ai/ec>
+    a owl:Ontology ;
+    dct:title       "Metafore EGI — Enterprise Concept Core Ontology" ;
+    dct:description "The fixed target ontology every legacy-system adapter writes to. Five layers — Definitional, Behavioral, Runtime, Identity/Policy, Integration — plus the audit-event class." ;
+    dct:creator     "Metafore" ;
+    owl:versionInfo "1.0.0" .
+
+# ec:inLayer — documentation annotation tagging each class to one of the
+# five layers (consumed by the operator console's layer scaffold).
+ec:inLayer a owl:AnnotationProperty ; rdfs:label "in layer" .
+
+ec:Definitional  a ec:Layer ; rdfs:label "Definitional" .
+ec:Behavioral    a ec:Layer ; rdfs:label "Behavioral" .
+ec:Runtime       a ec:Layer ; rdfs:label "Runtime" .
+ec:IdentityPolicy a ec:Layer ; rdfs:label "Identity & Policy" .
+ec:Integration   a ec:Layer ; rdfs:label "Integration" .
+ec:Layer a owl:Class ; rdfs:label "Ontology Layer" .
+
+# =====================================================================
+# CROSS-CUTTING PROPERTIES (apply across layers)
+# =====================================================================
+
+ec:class a owl:ObjectProperty ;
+    rdfs:domain ec:Entity ; rdfs:range ec:EntityClass ;
+    rdfs:label "ontology class" ;
+    rdfs:comment "Binds an ec:Entity instance to its canonical class discriminator (ec:Account, ec:Incident, ec:Worker, ...). The seam that makes a Salesforce Account and a Siebel/Workday entity answer to the same agent query." .
+
+ec:sourceSystem a owl:ObjectProperty ;
+    rdfs:range ec:SourceSystem ;
+    rdfs:label "source system" ;
+    rdfs:comment "The legacy system of record for this instance. Carried on every entity so a federated graph can mix Replaced and Integrated tenants." .
+
+ec:integrationMode a owl:ObjectProperty ;
+    rdfs:domain ec:Entity ; rdfs:range ec:IntegrationMode ;
+    rdfs:label "integration mode" .
+
+ec:sourceId a owl:DatatypeProperty ;
+    rdfs:range xsd:string ; rdfs:label "native source identifier" .
+
+ec:label a owl:DatatypeProperty ;
+    rdfs:range xsd:string ; rdfs:label "human label" .
+
+# --- enumerations referenced above ---
+ec:SourceSystem a owl:Class ; rdfs:label "Source System" .
+ec:Adapter      a owl:Class ; rdfs:subClassOf ec:SourceSystem ;
+    ec:inLayer ec:Integration ;
+    rdfs:label "Adapter" ;
+    rdfs:comment "A named legacy-system adapter implementing the LegacyAdapter contract; represents the extractor itself." .
+
+ec:IntegrationMode a owl:Class ; rdfs:label "Integration Mode" ;
+    owl:oneOf ( ec:Replace ec:Integrate ) .
+ec:Replace   a ec:IntegrationMode ; rdfs:label "Replace" .
+ec:Integrate a ec:IntegrationMode ; rdfs:label "Integrate" .
+
+# =====================================================================
+# 1. DEFINITIONAL LAYER
+#    What the application knows about itself before any record loads.
+# =====================================================================
+
+ec:Entity a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:label "Entity" ;
+    rdfs:comment "A typed business object (Account, Incident, Position). Maps from SFDC sObject · SNOW Table · Workday Business Object." .
+
+ec:Field a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:label "Field" ;
+    rdfs:comment "A single property of an entity, with datatype and constraints." .
+
+ec:Relationship a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:label "Relationship" ;
+    rdfs:comment "A typed association between two entities (lookup, master-detail, M:N)." .
+
+ec:EntityVariant a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:label "Entity Variant" ;
+    rdfs:comment "A subtype of an entity sharing the parent identity." .
+
+ec:Picklist a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:label "Picklist" ;
+    rdfs:comment "A finite enumeration referenced by one or more fields." .
+
+ec:Constraint a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:label "Constraint" ;
+    rdfs:comment "A typed predicate on a field (required, unique, range, regex)." .
+# Constraint individuals used as ec:constraint values.
+ec:Required a ec:Constraint ; rdfs:label "Required" .
+ec:Unique   a ec:Constraint ; rdfs:label "Unique" .
+
+ec:RecordType a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:subClassOf ec:EntityVariant ;
+    rdfs:label "Record Type" ;
+    rdfs:comment "Page-layout and process-orchestration variant of an entity." .
+
+ec:Lookup a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:subClassOf ec:Relationship ;
+    rdfs:label "Lookup" ;
+    rdfs:comment "A directional reference between entities with cardinality metadata." .
+
+ec:CompositeKey a owl:Class ; ec:inLayer ec:Definitional ;
+    rdfs:label "Composite Key" ;
+    rdfs:comment "A multi-field uniqueness contract on an entity." .
+
+# --- Definitional properties ---
+ec:hasField a owl:ObjectProperty ;
+    rdfs:domain ec:Entity ; rdfs:range ec:Field ; rdfs:label "has field" .
+ec:hasRelationship a owl:ObjectProperty ;
+    rdfs:domain ec:Entity ; rdfs:range ec:Relationship ; rdfs:label "has relationship" .
+ec:hasVariant a owl:ObjectProperty ;
+    rdfs:domain ec:Entity ; rdfs:range ec:EntityVariant ; rdfs:label "has variant" .
+ec:fieldName a owl:DatatypeProperty ;
+    rdfs:domain ec:Field ; rdfs:range xsd:string ; rdfs:label "field name" .
+ec:datatype a owl:ObjectProperty ;
+    rdfs:domain ec:Field ; rdfs:label "datatype" ;
+    rdfs:comment "An XSD datatype from the whitelist (see FieldShape)." .
+ec:constraint a owl:ObjectProperty ;
+    rdfs:domain ec:Field ; rdfs:range ec:Constraint ; rdfs:label "constraint" .
+ec:picklist a owl:ObjectProperty ;
+    rdfs:domain ec:Field ; rdfs:range ec:Picklist ; rdfs:label "uses picklist" .
+ec:variantOf a owl:ObjectProperty ;
+    rdfs:domain ec:EntityVariant ; rdfs:range ec:Entity ; rdfs:label "variant of" .
+ec:from a owl:ObjectProperty ;
+    rdfs:domain ec:Relationship ; rdfs:range ec:Entity ; rdfs:label "from entity" .
+ec:to a owl:ObjectProperty ;
+    rdfs:domain ec:Relationship ; rdfs:range ec:Entity ; rdfs:label "to entity" .
+ec:cardinality a owl:ObjectProperty ;
+    rdfs:domain ec:Relationship ; rdfs:range ec:Cardinality ; rdfs:label "cardinality" .
+ec:keyField a owl:ObjectProperty ;
+    rdfs:domain ec:CompositeKey ; rdfs:range ec:Field ; rdfs:label "key field" .
+
+ec:Cardinality a owl:Class ; rdfs:label "Cardinality" ;
+    owl:oneOf ( ec:OneToOne ec:OneToMany ec:ManyToOne ec:ManyToMany ) .
+ec:OneToOne   a ec:Cardinality ; rdfs:label "1:1" .
+ec:OneToMany  a ec:Cardinality ; rdfs:label "1:N" .
+ec:ManyToOne  a ec:Cardinality ; rdfs:label "N:1" .
+ec:ManyToMany a ec:Cardinality ; rdfs:label "N:N" .
+
+# =====================================================================
+# 2. BEHAVIORAL LAYER
+#    What the application does when records change.
+# =====================================================================
+
+ec:Process a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:label "Process" ;
+    rdfs:comment "An ordered or branching sequence of business steps with a trigger. Maps from SFDC Flow · SNOW Workflow · Workday Business Process." .
+
+ec:Step a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:label "Step" ;
+    rdfs:comment "A single unit of work inside a process, with inputs and outputs." .
+
+ec:BehaviorRule a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:label "Behavior Rule" ;
+    rdfs:comment "A trigger-driven imperative (when X, do Y). Maps from SFDC Apex Trigger · SNOW Business Rule · Workday Condition Rule." .
+
+ec:ValidationRule a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:subClassOf ec:BehaviorRule ;
+    rdfs:label "Validation Rule" ;
+    rdfs:comment "A declarative predicate evaluated on save." .
+
+ec:Trigger a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:label "Trigger" ;
+    rdfs:comment "The event that invokes a process or rule (OnInsert, OnUpdate, OnDelete, OnSchedule)." .
+ec:OnInsert   a ec:Trigger ; rdfs:label "OnInsert" .
+ec:OnUpdate   a ec:Trigger ; rdfs:label "OnUpdate" .
+ec:OnDelete   a ec:Trigger ; rdfs:label "OnDelete" .
+ec:OnSchedule a ec:Trigger ; rdfs:label "OnSchedule" .
+
+ec:Branch a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:label "Branch" ;
+    rdfs:comment "A conditional in a process; carries the predicate and outgoing paths." .
+
+ec:Subprocess a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:subClassOf ec:Process ;
+    rdfs:label "Subprocess" ;
+    rdfs:comment "A reusable process invoked by another process." .
+
+ec:Computation a owl:Class ; ec:inLayer ec:Behavioral ;
+    rdfs:label "Computation" ;
+    rdfs:comment "A pure-function field derivation (formula field, computed column, Workday Calculated Field)." .
+
+# Marker individual for unparseable behavior — drives audit A-04 (advisory).
+ec:Opaque a owl:NamedIndividual ; rdfs:label "Opaque (unparsed)" .
+
+# --- Behavioral properties ---
+ec:hasStep a owl:ObjectProperty ;
+    rdfs:domain ec:Process ; rdfs:range ec:Step ; rdfs:label "has step" .
+ec:nextStep a owl:ObjectProperty ;
+    rdfs:domain ec:Step ; rdfs:range ec:Step ; rdfs:label "next step" .
+ec:trigger a owl:ObjectProperty ;
+    rdfs:range ec:Trigger ; rdfs:label "trigger" ;
+    rdfs:comment "Event that invokes an ec:Process or ec:BehaviorRule." .
+ec:target a owl:ObjectProperty ;
+    rdfs:range ec:Entity ; rdfs:label "target entity" .
+ec:expression a owl:DatatypeProperty ;
+    rdfs:range xsd:string ; rdfs:label "expression" ;
+    rdfs:comment "Raw formula/code preserved verbatim. Value ec:Opaque (via ec:expressionKind) when the parser failed." .
+ec:expressionKind a owl:ObjectProperty ;
+    rdfs:label "expression kind" ;
+    rdfs:comment "ec:Opaque when the source could not be parsed; the raw text is still kept on ec:expression." .
+ec:hasBranch a owl:ObjectProperty ;
+    rdfs:domain ec:Process ; rdfs:range ec:Branch ; rdfs:label "has branch" .
+ec:predicate a owl:DatatypeProperty ;
+    rdfs:range xsd:string ; rdfs:label "predicate" .
+
+# =====================================================================
+# 3. RUNTIME LAYER
+#    What the application holds and emits while it runs.
+# =====================================================================
+
+ec:Record a owl:Class ; ec:inLayer ec:Runtime ;
+    rdfs:label "Record" ;
+    rdfs:comment "A single instance of an entity at a point in time." .
+ec:Event a owl:Class ; ec:inLayer ec:Runtime ;
+    rdfs:label "Event" ;
+    rdfs:comment "A discrete mutation or business event emitted by the source." .
+ec:Stream a owl:Class ; ec:inLayer ec:Runtime ;
+    rdfs:label "Stream" ;
+    rdfs:comment "A named, durable sequence of events with ordering guarantees." .
+ec:Subscription a owl:Class ; ec:inLayer ec:Runtime ;
+    rdfs:label "Subscription" ;
+    rdfs:comment "A consumer claim on a stream with position and durability." .
+ec:Snapshot a owl:Class ; ec:inLayer ec:Runtime ;
+    rdfs:label "Snapshot" ;
+    rdfs:comment "A point-in-time materialization of a record set." .
+ec:Mutation a owl:Class ; ec:inLayer ec:Runtime ;
+    rdfs:subClassOf ec:Event ;
+    rdfs:label "Mutation" ;
+    rdfs:comment "A single create/update/delete delta against a record." .
+
+# --- Runtime properties ---
+ec:instanceOf a owl:ObjectProperty ;
+    rdfs:domain ec:Record ; rdfs:range ec:Entity ; rdfs:label "instance of entity" .
+ec:emits a owl:ObjectProperty ;
+    rdfs:range ec:EventType ; rdfs:label "emits event type" .
+ec:EventType a owl:Class ; ec:inLayer ec:Runtime ; rdfs:label "Event Type" .
+ec:publishesEvent a owl:ObjectProperty ;
+    rdfs:domain ec:Stream ; rdfs:range ec:EventType ; rdfs:label "publishes event type" .
+ec:subscribesTo a owl:ObjectProperty ;
+    rdfs:domain ec:Subscription ; rdfs:range ec:Stream ; rdfs:label "subscribes to stream" .
+ec:syncStream a owl:ObjectProperty ;
+    rdfs:domain ec:Entity ; rdfs:range ec:Stream ; rdfs:label "sync stream (Integrate mode)" .
+
+# =====================================================================
+# 4. IDENTITY & POLICY LAYER
+#    Who is allowed to do what, where.
+# =====================================================================
+
+ec:Identity a owl:Class ; ec:inLayer ec:IdentityPolicy ;
+    rdfs:label "Identity" ;
+    rdfs:comment "A principal (human, agent, service) with a stable URI." .
+ec:Role a owl:Class ; ec:inLayer ec:IdentityPolicy ;
+    rdfs:label "Role" ;
+    rdfs:comment "A named bundle of permissions assignable to identities." .
+ec:Permission a owl:Class ; ec:inLayer ec:IdentityPolicy ;
+    rdfs:label "Permission" ;
+    rdfs:comment "A specific allow/deny grant on a class, field, or operation." .
+ec:SharingRule a owl:Class ; ec:inLayer ec:IdentityPolicy ;
+    rdfs:label "Sharing Rule" ;
+    rdfs:comment "A row-level visibility predicate." .
+ec:Policy a owl:Class ; ec:inLayer ec:IdentityPolicy ;
+    rdfs:label "Policy" ;
+    rdfs:comment "A higher-order rule composed of permissions and conditions." .
+ec:Scope a owl:Class ; ec:inLayer ec:IdentityPolicy ;
+    rdfs:label "Scope" ;
+    rdfs:comment "The boundary within which a policy applies (org, tenant, region)." .
+ec:Tenant a owl:Class ; ec:inLayer ec:IdentityPolicy ;
+    rdfs:label "Tenant" ;
+    rdfs:comment "The top-level isolation boundary (Salesforce Org · ServiceNow Instance · Workday Tenant)." .
+
+# --- Identity/Policy properties ---
+ec:assignedRole a owl:ObjectProperty ;
+    rdfs:domain ec:Identity ; rdfs:range ec:Role ; rdfs:label "assigned role" .
+ec:parentRole a owl:ObjectProperty ;
+    rdfs:domain ec:Role ; rdfs:range ec:Role ; rdfs:label "parent role" .
+ec:grantsPermission a owl:ObjectProperty ;
+    rdfs:domain ec:Role ; rdfs:range ec:Permission ; rdfs:label "grants permission" .
+ec:appliesTo a owl:ObjectProperty ;
+    rdfs:range ec:Entity ; rdfs:label "applies to entity" .
+ec:sharingRule a owl:ObjectProperty ;
+    rdfs:domain ec:Entity ; rdfs:range ec:SharingRule ; rdfs:label "sharing rule" .
+ec:grantsTo a owl:ObjectProperty ;
+    rdfs:domain ec:SharingRule ; rdfs:range ec:Identity ; rdfs:label "grants to" .
+ec:role a owl:ObjectProperty ;
+    rdfs:domain ec:Policy ; rdfs:range ec:Role ; rdfs:label "policy role" .
+ec:scope a owl:ObjectProperty ;
+    rdfs:range ec:Scope ; rdfs:label "scope" .
+ec:governs a owl:ObjectProperty ;
+    rdfs:domain ec:Policy ; rdfs:label "governs entity/process" .
+
+# =====================================================================
+# 5. INTEGRATION LAYER
+#    How the application talks to systems outside itself.
+# =====================================================================
+
+ec:Connection a owl:Class ; ec:inLayer ec:Integration ;
+    rdfs:label "Connection" ;
+    rdfs:comment "A configured link from this system to another, with a credentials reference." .
+ec:Endpoint a owl:Class ; ec:inLayer ec:Integration ;
+    rdfs:label "Endpoint" ;
+    rdfs:comment "A callable surface on a connection (REST URL, SOAP op, GraphQL field, Workday WWS/RaaS surface)." .
+ec:Channel a owl:Class ; ec:inLayer ec:Integration ;
+    rdfs:label "Channel" ;
+    rdfs:comment "A bidirectional or one-way event channel between systems." .
+ec:ContractShape a owl:Class ; ec:inLayer ec:Integration ;
+    rdfs:label "Contract Shape" ;
+    rdfs:comment "The schema of payloads moving across a channel or endpoint." .
+ec:Mapping a owl:Class ; ec:inLayer ec:Integration ;
+    rdfs:label "Mapping" ;
+    rdfs:comment "A declarative transform from one ContractShape to another." .
+# ec:Adapter declared above (subclass of ec:SourceSystem).
+
+# --- Integration properties ---
+ec:exposes a owl:ObjectProperty ;
+    rdfs:domain ec:Connection ; rdfs:range ec:Endpoint ; rdfs:label "exposes endpoint" .
+ec:contract a owl:ObjectProperty ;
+    rdfs:range ec:ContractShape ; rdfs:label "contract shape" .
+ec:credentialRef a owl:DatatypeProperty ;
+    rdfs:domain ec:Connection ; rdfs:range xsd:string ; rdfs:label "credential reference" .
+
+# =====================================================================
+# 6. ENTITY-CLASS DISCRIMINATORS
+#    The canonical vocabulary that ec:class points at. An adapter does
+#    NOT invent a new top-level class — it picks one of these (or the
+#    ontology gains a new one in a controlled release, per spec §02.1).
+# =====================================================================
+
+ec:EntityClass a owl:Class ; rdfs:label "Entity Class" ;
+    rdfs:comment "The canonical class an ec:Entity instance is bound to via ec:class." .
+
+# --- CRM (Salesforce / ServiceNow CSM) ---
+ec:Account      a ec:EntityClass ; rdfs:label "Account" .
+ec:Contact      a ec:EntityClass ; rdfs:label "Contact" .
+ec:Lead         a ec:EntityClass ; rdfs:label "Lead" .
+ec:Opportunity  a ec:EntityClass ; rdfs:label "Opportunity" .
+ec:Case         a ec:EntityClass ; rdfs:label "Case" .
+ec:Campaign     a ec:EntityClass ; rdfs:label "Campaign" .
+ec:Product      a ec:EntityClass ; rdfs:label "Product" .
+
+# --- ITSM (ServiceNow) ---
+ec:Incident     a ec:EntityClass ; rdfs:label "Incident" .
+ec:Change       a ec:EntityClass ; rdfs:label "Change" .
+ec:Problem      a ec:EntityClass ; rdfs:label "Problem" .
+ec:ConfigItem   a ec:EntityClass ; rdfs:label "Configuration Item" .
+ec:ServiceRequest a ec:EntityClass ; rdfs:label "Service Request" .
+
+# --- HCM / Financials (Workday) ---
+ec:Worker       a ec:EntityClass ; rdfs:label "Worker" .
+ec:Position     a ec:EntityClass ; rdfs:label "Position" .
+ec:Organization a ec:EntityClass ; rdfs:label "Organization" .
+ec:JobProfile   a ec:EntityClass ; rdfs:label "Job Profile" .
+ec:Compensation a ec:EntityClass ; rdfs:label "Compensation" .
+
+# --- Generic / supporting ---
+ec:User         a ec:EntityClass ; rdfs:label "User" .
+ec:Queue        a ec:EntityClass ; rdfs:label "Queue" .
+ec:Custom       a ec:EntityClass ; rdfs:label "Custom Entity" ;
+    rdfs:comment "Escape hatch for source-specific custom objects with no canonical peer; ec:label carries the native name." .
+
+# =====================================================================
+# 7. AUDIT TRAIL (spec §09) — itself an EGI graph
+# =====================================================================
+
+ec:AuditEvent a owl:Class ;
+    rdfs:label "Audit Event" ;
+    rdfs:comment "A phase approval or transition event. The audit trail is queryable through the same Pulse surface as the rest of the tenant." .
+
+ec:auditPhase a owl:DatatypeProperty ;
+    rdfs:domain ec:AuditEvent ; rdfs:range xsd:integer ; rdfs:label "audit phase" .
+ec:auditOperator a owl:ObjectProperty ;
+    rdfs:domain ec:AuditEvent ; rdfs:range ec:Identity ; rdfs:label "audit operator" .
+ec:auditTimestamp a owl:DatatypeProperty ;
+    rdfs:domain ec:AuditEvent ; rdfs:range xsd:dateTimeStamp ; rdfs:label "audit timestamp" .
+ec:auditAction a owl:ObjectProperty ;
+    rdfs:domain ec:AuditEvent ; rdfs:range ec:AuditAction ; rdfs:label "audit action" .
+ec:auditSummary a owl:DatatypeProperty ;
+    rdfs:domain ec:AuditEvent ; rdfs:range xsd:string ; rdfs:label "audit summary" .
+
+ec:AuditAction a owl:Class ; rdfs:label "Audit Action" ;
+    owl:oneOf ( ec:Approved ec:Stopped ) .
+ec:Approved a ec:AuditAction ; rdfs:label "Approved" .
+ec:Stopped  a ec:AuditAction ; rdfs:label "Stopped" .
+
+# Graph-level provenance (stamped on the named graph at Phase 6, spec §14.4)
+ec:validatedAgainst a owl:DatatypeProperty ; rdfs:label "validated against ontology version" .
+ec:auditPackVersion a owl:DatatypeProperty ; rdfs:label "audit pack version" .
+
+# =====================================================================
+# END OF ec-core
+# =====================================================================

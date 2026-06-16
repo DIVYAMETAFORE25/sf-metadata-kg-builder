@@ -1,5 +1,5 @@
-import type { ComponentType, ReactNode } from "react";
-import { AlertTriangle } from "lucide-react";
+import { useState, type ComponentType, type ReactNode } from "react";
+import { AlertTriangle, ChevronDown, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type IconType = ComponentType<{ size?: number | string; className?: string }>;
@@ -39,14 +39,18 @@ export function Badge({
 export function Card({
   children,
   className,
+  accent = false,
 }: {
   children: ReactNode;
   className?: string;
+  /** Brand top-accent bar (a clean "official" signature for proof cards). */
+  accent?: boolean;
 }) {
   return (
     <div
       className={cn(
         "rounded-2xl border border-gray-200 bg-white shadow-xs",
+        accent && "border-t-[3px] border-t-brand-600",
         className
       )}
     >
@@ -260,6 +264,71 @@ export function ErrorNotice({
         {action && <div className="mt-2.5 flex flex-wrap items-center gap-2">{action}</div>}
       </div>
     </div>
+  );
+}
+
+/**
+ * "Detail one click away" — a collapsible disclosure that hides technical
+ * content (ec: URIs, raw confidence, shape names) behind a quiet toggle, so the
+ * plain-English summary leads and the engineering detail is opt-in.
+ */
+export function TechnicalDetail({
+  children,
+  label = "technical detail",
+  className,
+}: {
+  children: ReactNode;
+  label?: string;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-1 text-xs font-semibold text-gray-400 transition-colors hover:text-gray-600"
+      >
+        <ChevronDown
+          size={13}
+          className={cn("transition-transform", open && "rotate-180")}
+        />
+        {open ? `Hide ${label}` : `Show ${label}`}
+      </button>
+      {open && (
+        <div className="mt-2 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 font-mono text-[11px] leading-relaxed text-gray-600">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A small "?" affordance that explains a term on hover — the other half of the
+ * plain-English layer. Pairs with the glossary so jargon always has a one-line
+ * explanation a click/hover away.
+ */
+export function InfoTip({
+  text,
+  className,
+}: {
+  text: ReactNode;
+  className?: string;
+}) {
+  return (
+    <span className={cn("group relative inline-flex align-middle", className)}>
+      <HelpCircle
+        size={13}
+        className="cursor-help text-gray-300 transition-colors group-hover:text-gray-500"
+      />
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 w-56 -translate-x-1/2 rounded-lg bg-gray-900 px-3 py-2 text-xs font-medium leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100"
+      >
+        {text}
+      </span>
+    </span>
   );
 }
 

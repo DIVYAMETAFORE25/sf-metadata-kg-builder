@@ -366,6 +366,11 @@ export default function GraphCanvas({
             const selected = node.id === selectedId;
             const isActive = node.id === activeId;
             const r = def.radius;
+            // Provenance encoding: solid border = direct from Salesforce /
+            // human-confirmed; dashed = inferred or AI-synthesized.
+            const provStatus = node.provenance?.status;
+            const dashedBorder =
+              provStatus === "inferred" || provStatus === "synthesized";
             // To keep the canvas readable, always caption Object nodes; caption
             // the rest only when zoomed in or when they are the active node.
             const showCaption =
@@ -395,6 +400,7 @@ export default function GraphCanvas({
                   fill={def.color}
                   stroke={selected ? "#0f172a" : def.ring}
                   strokeWidth={selected ? 3 : 1.5}
+                  strokeDasharray={dashedBorder ? "4 3" : undefined}
                   filter="url(#node-shadow)"
                 />
                 {/* Glossy sheen overlay. */}

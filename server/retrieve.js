@@ -108,6 +108,50 @@ export async function loginOrg({ alias, instanceUrl, browser } = {}) {
   };
 }
 
+/**
+ * Authenticate an org from an SFDX auth URL (`force://...`) — the headless /
+ * Docker-friendly path, since browser OAuth can't run inside a container.
+ * Generate the URL once on a machine with a browser:
+ *   sf org login web --alias myorg
+ *   sf org display --target-org myorg --verbose --json   (copy "sfdxAuthUrl")
+ */
+export async function loginWithAuthUrl({ alias, authUrl } = {}) {
+  const url = (authUrl || "").trim();
+  if (!url.startsWith("force://")) {
+    throw new Error(
+      "That doesn't look like a Salesforce auth URL — it should start with “force://”. " +
+        "Generate one on a machine with a browser: run `sf org login web`, then " +
+        "`sf org display --target-org <alias> --verbose --json` and copy the sfdxAuthUrl."
+    );
+  }
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mf-authurl-"));
+  const file = path.join(dir, "authurl.txt");
+  try {
+    await fs.writeFile(file, url, "utf8");
+    const args = ["org", "login", "sfdx-url", "--sfdx-url-file", file, "--json"];
+    if (alias) args.push("--alias", alias);
+    const { code, out, err } = await runSf(args, { timeout: 120000 });
+    if (code !== 0) {
+      throw new Error(
+        friendlyError(extractSfError(out, err, "Auth-URL login failed."))
+      );
+    }
+    let result = {};
+    try {
+      result = JSON.parse(out).result || {};
+    } catch {
+      /* non-JSON success */
+    }
+    return {
+      username: result.username || null,
+      orgId: result.orgId || null,
+      alias: alias || result.alias || null,
+    };
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 /** List the orgs the user has authenticated via the sf CLI. */
 export async function listOrgs() {
   const { code, out, err } = await runSf(["org", "list", "--json"], {
@@ -184,6 +228,13 @@ function friendlyError(raw) {
       "This Salesforce user can't access the Metadata API, so metadata can't be read. " +
       "Ask an admin to grant a permission set with “Modify Metadata Through Metadata API Functions” " +
       "and “API Enabled” (metadata only — no records). Then reconnect and retry."
+    );
+  }
+  if (/invalid_grant|expired authorization code|invalid sfdx auth url|RefreshTokenAuthError/i.test(msg)) {
+    return (
+      "That auth URL was rejected — it may be expired, revoked, or malformed. " +
+      "Regenerate it on the host: `sf org login web`, then " +
+      "`sf org display --target-org <alias> --verbose --json` and copy the fresh sfdxAuthUrl."
     );
   }
   if (/No\s+default\s+environment|No\s+authorization\s+information|expired access\/refresh token/i.test(msg)) {

@@ -329,7 +329,41 @@ export function buildKnowledgeGraph(
     }
   }
 
+  attachNodeProvenance(nodes);
   return { nodes, edges, stats: computeStats(nodes, edges) };
+}
+
+/** Salesforce native kind for each node type, used in provenance. */
+const NATIVE_KIND: Record<NodeTypeId, string> = {
+  Object: "sObject",
+  Field: "Field",
+  RecordType: "RecordType",
+  Flow: "Flow",
+  ApexClass: "Apex",
+  PermissionSet: "PermissionSet",
+  Profile: "Profile",
+};
+
+/**
+ * Stamp every node with reified provenance. Nodes built here are read straight
+ * from the parsed Salesforce metadata, so they are `deterministic` (Directly
+ * from Salesforce) at full confidence — the AI copilot can later add nodes with
+ * an `inferred`/`synthesized` status, which the UI renders distinctly.
+ */
+function attachNodeProvenance(nodes: GraphNode[]): void {
+  const mappedBy = `salesforce-parser@${GRAPH_BUILDER_VERSION}`;
+  for (const n of nodes) {
+    const props = n.properties as Record<string, unknown>;
+    const apiName = (props.apiName as string) ?? n.label;
+    const object = props.object as string | undefined;
+    n.provenance = {
+      sourceArtifact: object ? `${object}.${apiName}` : apiName,
+      nativeKind: NATIVE_KIND[n.type] ?? n.type,
+      mappedBy,
+      confidence: 1,
+      status: "deterministic",
+    };
+  }
 }
 
 export function computeStats(
