@@ -19,7 +19,6 @@ import {
   StatTile,
   TechnicalDetail,
 } from "@/components/ui";
-import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, cn } from "@/lib/utils";
 import { buildCanonicalModel, type CanonicalEntity } from "@/lib/canonical";
@@ -73,10 +72,6 @@ export default function CanonicalJson() {
           </Button>
         }
       />
-
-      <div className="mb-5">
-        <RunStrip />
-      </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile code="ENTITIES" value={source.entityCount} label="Canonical entities" icon={Boxes} highlight />

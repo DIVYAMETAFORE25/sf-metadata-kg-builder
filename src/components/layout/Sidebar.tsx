@@ -2,7 +2,6 @@ import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Workflow,
-  Award,
   FileText,
   Fingerprint,
   Share2,
@@ -101,7 +100,6 @@ export default function Sidebar() {
             Outputs
           </span>
         </div>
-        <NavItem to="/certificate" icon={Award} label="Certificate" />
         <NavItem to="/brd" icon={FileText} label="Business Spec" />
         <NavItem to="/lineage" icon={Fingerprint} label="Lineage" />
 

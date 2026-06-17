@@ -14,7 +14,6 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import RunStrip from "@/components/RunStrip";
 import {
   Badge,
   Button,
@@ -219,10 +218,6 @@ export default function CertificatePage() {
           )
         }
       />
-
-      <div className="mb-5">
-        <RunStrip />
-      </div>
 
       {issuing && (
         <Card className="flex items-center gap-3 px-4 py-6 text-sm text-gray-600">

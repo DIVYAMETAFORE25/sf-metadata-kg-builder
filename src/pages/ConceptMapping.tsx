@@ -20,7 +20,6 @@ import {
   StatTile,
   InfoTip,
 } from "@/components/ui";
-import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { cn } from "@/lib/utils";
 import {
@@ -93,10 +92,6 @@ export default function ConceptMapping() {
           </Badge>
         }
       />
-
-      <div className="mb-5">
-        <RunStrip />
-      </div>
 
       {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

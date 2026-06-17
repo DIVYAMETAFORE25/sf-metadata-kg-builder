@@ -11,7 +11,6 @@ import {
   Link2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import RunStrip from "@/components/RunStrip";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, formatNumber } from "@/lib/utils";
@@ -98,10 +97,6 @@ export default function MetadataParser() {
           </>
         }
       />
-
-      <div className="mb-5">
-        <RunStrip />
-      </div>
 
       {/* Tabs */}
       <div className="mb-4 flex flex-wrap gap-1.5">

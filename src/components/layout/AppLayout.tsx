@@ -1,19 +1,29 @@
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
+import RunStrip from "@/components/RunStrip";
+import { phaseForRoute } from "@/lib/run/phases";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const onRun = !!phaseForRoute(pathname);
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">
       <Sidebar />
       <main className="flex-1 overflow-y-auto">
-        {/* key={pathname} re-triggers the entrance animation on each navigation. */}
-        <div
-          key={pathname}
-          className="animate-fade-up mx-auto max-w-[1180px] px-8 py-8"
-        >
-          {children}
+        <div className="mx-auto max-w-[1180px] px-8 py-8">
+          {/* The Migration Run strip leads on run routes. It sits outside the
+              keyed wrapper below, so it renders without the entrance animation —
+              it stays put while the page content transitions beneath it. */}
+          {onRun && (
+            <div className="mb-5">
+              <RunStrip />
+            </div>
+          )}
+          {/* key={pathname} re-triggers the entrance animation on each navigation. */}
+          <div key={pathname} className="animate-fade-up">
+            {children}
+          </div>
         </div>
       </main>
     </div>

@@ -60,19 +60,31 @@ export default function RunStrip() {
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs">
       <div className="p-4">
-        {/* Header */}
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        {/* Header — the title tracks the stage you're currently viewing. */}
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div className="min-w-0">
             <span className="eyebrow text-[10px] font-bold text-brand-700">
               Migration Run
             </span>
-            {run && (
-              <span className="text-[11px] font-medium text-gray-400">
-                {run.status === "complete"
-                  ? "complete"
-                  : `phase ${run.currentPhase} of ${RUN_PHASES.length}`}
-              </span>
-            )}
+            <div className="mt-0.5 flex items-baseline gap-2">
+              {viewed ? (
+                <>
+                  <span className="font-mono text-[11px] font-bold text-gray-400">
+                    {String(viewed.number).padStart(2, "0")} /{" "}
+                    {String(RUN_PHASES.length).padStart(2, "0")}
+                  </span>
+                  <span className="truncate text-base font-bold tracking-tight text-gray-900">
+                    {viewed.title}
+                  </span>
+                </>
+              ) : (
+                <span className="text-sm font-semibold text-gray-500">
+                  {run?.status === "complete"
+                    ? "Run complete"
+                    : "Select a phase to begin"}
+                </span>
+              )}
+            </div>
           </div>
           <div className="inline-flex items-center gap-1 rounded-full border border-gray-200 p-0.5 text-[10px] font-bold">
             {(["plain", "phoenix"] as LabelMode[]).map((m) => (
@@ -115,7 +127,12 @@ export default function RunStrip() {
                       "border-red-300 bg-red-50 text-red-700",
                     state === "idle" &&
                       "border-gray-200 bg-white text-gray-500 hover:bg-gray-50",
-                    isViewed && state !== "current" && "ring-2 ring-gray-300"
+                    // "You are here" — the cell for the page you're viewing pops
+                    // with a brand ring (the current run gate is already filled).
+                    isViewed &&
+                      state !== "current" &&
+                      "ring-2 ring-brand-500 ring-offset-2 ring-offset-white shadow-md",
+                    isViewed && "scale-[1.015]"
                   )}
                 >
                   <div className="flex items-center justify-between">

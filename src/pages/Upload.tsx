@@ -15,7 +15,6 @@ import {
   Trash2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import RunStrip from "@/components/RunStrip";
 import { Badge, Button, Card, ErrorNotice } from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
 import {
@@ -195,10 +194,6 @@ export default function UploadPage() {
         title="Upload Metadata"
         description="Upload a Salesforce source-format bundle (force-app.zip) or a folder of metadata files. Stage 1 parses the raw XML and Apex into structured artifact records."
       />
-
-      <div className="mb-5">
-        <RunStrip />
-      </div>
 
       {restored && metadata && (
         <div className="mb-4 flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-2.5 text-sm text-success-700">

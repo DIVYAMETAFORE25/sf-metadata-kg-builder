@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, EmptyState, StatTile } from "@/components/ui";
-import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, cn } from "@/lib/utils";
 import {
@@ -113,10 +112,6 @@ export default function Relationships() {
           </Button>
         }
       />
-
-      <div className="mb-5">
-        <RunStrip />
-      </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile code="LINKS" value={counts.total} label="Relationships" icon={GitBranch} highlight />
