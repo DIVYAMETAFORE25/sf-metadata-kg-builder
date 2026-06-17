@@ -6,6 +6,7 @@
  * session is pointed to by `current`; the `recent` index lists the last few.
  */
 import type { ParsedMetadata } from "@/lib/parser";
+import type { RunState } from "@/lib/run/state";
 import { idbGet, idbSet, idbDel, idbClear } from "./db";
 
 export interface SessionMeta {
@@ -21,6 +22,8 @@ export interface SessionMeta {
 export interface StoredSession extends SessionMeta {
   metadata: ParsedMetadata;
   bundleName: string;
+  /** The migration run + approval state for this session. */
+  run?: RunState;
 }
 
 const RECENT_KEY = "recent";
@@ -45,7 +48,8 @@ export async function listRecentSessions(): Promise<SessionMeta[]> {
 /** Save the current parsed org as a session and mark it active. */
 export async function saveCurrentSession(
   metadata: ParsedMetadata,
-  bundleName: string
+  bundleName: string,
+  run?: RunState
 ): Promise<SessionMeta> {
   const id = newId();
   const meta: SessionMeta = {
@@ -57,7 +61,7 @@ export async function saveCurrentSession(
     flows: metadata.flows.length,
     apex: metadata.apexClasses.length,
   };
-  await idbSet(sessionKey(id), { ...meta, metadata, bundleName });
+  await idbSet(sessionKey(id), { ...meta, metadata, bundleName, run });
 
   const recent = await listRecentSessions();
   const next = [meta, ...recent.filter((s) => s.id !== id)];
@@ -82,6 +86,15 @@ export async function loadSession(id: string): Promise<StoredSession | undefined
 
 export async function clearCurrentSession(): Promise<void> {
   await idbDel(CURRENT_KEY);
+}
+
+/** Update only the run state of the active session (on approve / stop). */
+export async function patchCurrentSessionRun(run: RunState): Promise<void> {
+  const id = await idbGet<string>(CURRENT_KEY);
+  if (!id) return;
+  const s = await idbGet<StoredSession>(sessionKey(id));
+  if (!s) return;
+  await idbSet(sessionKey(id), { ...s, run });
 }
 
 /** Wipe ALL stored sessions + the current/recent pointers. */

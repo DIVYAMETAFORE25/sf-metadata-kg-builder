@@ -23,9 +23,17 @@ import {
   deleteSession,
   clearCurrentSession,
   clearAllSessions,
+  patchCurrentSessionRun,
   listRecentSessions,
   type SessionMeta,
 } from "@/lib/storage/sessions";
+import {
+  initialRun,
+  approveRun as advanceRun,
+  stopRun as haltRun,
+  resumeRun as resumeRunHelper,
+  type RunState,
+} from "@/lib/run/state";
 
 export type ParseStatus = "idle" | "parsing" | "ready" | "error";
 
@@ -51,6 +59,14 @@ interface PipelineState {
   clearStorage: () => Promise<void>;
   /** True when the loaded org was auto-restored from a prior session. */
   restored: boolean;
+  /** The migration run + approval-gate state (null until an org is loaded). */
+  run: RunState | null;
+  /** Approve the current phase and advance the gate. */
+  approvePhase: () => void;
+  /** Stop the run. */
+  stopRun: () => void;
+  /** Resume a stopped run at its current gate. */
+  resumeRun: () => void;
 }
 
 const PipelineContext = createContext<PipelineState | undefined>(undefined);
@@ -63,9 +79,10 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
   const [ontology, setOntology] = useState<ParsedOntology | null>(null);
   const [recent, setRecent] = useState<SessionMeta[]>([]);
   const [restored, setRestored] = useState(false);
+  const [run, setRun] = useState<RunState | null>(null);
 
   // Hydrate the last session + recent list on first mount, so a refresh keeps
-  // the loaded org instead of dropping back to an empty pipeline.
+  // the loaded org (and its run) instead of dropping back to an empty pipeline.
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -75,6 +92,7 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
         setBundleName(current.bundleName);
         setStatus("ready");
         setRestored(true);
+        setRun(current.run ?? initialRun());
       }
       const list = await listRecentSessions();
       if (!cancelled) setRecent(list);
@@ -83,6 +101,11 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  // Persist run changes (approve / stop / resume) to the active session.
+  useEffect(() => {
+    if (run) void patchCurrentSessionRun(run);
+  }, [run]);
 
   const parseFromFiles = useCallback(async (files: File[]) => {
     if (!files.length) return;
@@ -116,7 +139,9 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       setBundleName(name);
       setStatus("ready");
       setRestored(false);
-      void saveCurrentSession(result, name).then(async () =>
+      const r = initialRun();
+      setRun(r);
+      void saveCurrentSession(result, name, r).then(async () =>
         setRecent(await listRecentSessions())
       );
     } catch (err) {
@@ -145,7 +170,9 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
         setBundleName(sourceName);
         setStatus("ready");
         setRestored(false);
-        void saveCurrentSession(result, sourceName).then(async () =>
+        const r = initialRun();
+        setRun(r);
+        void saveCurrentSession(result, sourceName, r).then(async () =>
           setRecent(await listRecentSessions())
         );
       } catch (err) {
@@ -165,11 +192,23 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
     setStatus("ready");
     setError(null);
     setRestored(true);
+    setRun(s.run ?? initialRun());
     setRecent(await listRecentSessions());
   }, []);
 
   const removeSession = useCallback(async (id: string) => {
     setRecent(await deleteSession(id));
+  }, []);
+
+  // Run / approval-gate actions (functional updates persist via the run effect).
+  const approvePhase = useCallback(() => {
+    setRun((prev) => (prev ? advanceRun(prev) : prev));
+  }, []);
+  const stopRun = useCallback(() => {
+    setRun((prev) => (prev ? haltRun(prev) : prev));
+  }, []);
+  const resumeRun = useCallback(() => {
+    setRun((prev) => (prev ? resumeRunHelper(prev) : prev));
   }, []);
 
   // Clear the cache: wipe all stored sessions; next refresh starts fresh.
@@ -186,6 +225,7 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
     setBundleName(null);
     setOntology(null);
     setRestored(false);
+    setRun(null);
     void clearCurrentSession();
   }, []);
 
@@ -205,6 +245,10 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       removeSession,
       clearStorage,
       restored,
+      run,
+      approvePhase,
+      stopRun,
+      resumeRun,
     }),
     [
       status,
@@ -220,6 +264,10 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       removeSession,
       clearStorage,
       restored,
+      run,
+      approvePhase,
+      stopRun,
+      resumeRun,
     ]
   );
 
