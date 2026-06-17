@@ -10,6 +10,7 @@ import Verification from "./pages/Verification";
 import CertificatePage from "./pages/Certificate";
 import Lineage from "./pages/Lineage";
 import BusinessSpec from "./pages/BusinessSpec";
+import Workflows from "./pages/Workflows";
 import Ontology from "./pages/Ontology";
 import InfoPage from "./pages/InfoPage";
 
@@ -28,6 +29,7 @@ export default function App() {
       <Route path="/certificate" element={<CertificatePage />} />
       <Route path="/lineage" element={<Lineage />} />
       <Route path="/brd" element={<BusinessSpec />} />
+      <Route path="/workflows" element={<Workflows />} />
       <Route path="/docs" element={<InfoPage variant="docs" />} />
       <Route path="/settings" element={<InfoPage variant="settings" />} />
       <Route path="*" element={<Navigate to="/" replace />} />

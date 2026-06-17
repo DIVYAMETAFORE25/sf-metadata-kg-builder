@@ -8,6 +8,13 @@ import { enrichWithClaude } from "./claude.js";
 import { listOrgs, retrieveOrg, loginOrg, loginWithAuthUrl } from "./retrieve.js";
 import { issueCertificate, verifyCertificate } from "./certificate.js";
 import { validateKnowledgeGraphWithShacl } from "./shacl.js";
+import {
+  TOOL_CATALOG,
+  planWorkflow,
+  runWorkflow,
+  llmConfigured,
+} from "./workflow.js";
+import { emailConfigured } from "./email.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -182,6 +189,41 @@ app.post("/api/verify/shacl", async (req, res) => {
   } catch (err) {
     console.warn(`[metafore-api] SHACL validation failed: ${err.message}`);
     res.status(400).json({ error: "SHACL_VALIDATION_FAILED", message: err.message });
+  }
+});
+
+// --- Agent-driven workflows (planner + deterministic runner) ----------------
+
+// The tool catalog the planner and UI build workflows from (no secrets).
+app.get("/api/workflow/tools", (_req, res) => {
+  res.json({
+    tools: TOOL_CATALOG,
+    llmConfigured: llmConfigured(),
+    emailConfigured: emailConfigured(),
+  });
+});
+
+// Plan: natural-language goal + UI config -> validated workflow JSON (DAG).
+app.post("/api/workflow/plan", async (req, res) => {
+  const { goal, config } = req.body ?? {};
+  try {
+    const result = await planWorkflow({ goal, config });
+    res.json(result);
+  } catch (err) {
+    console.warn(`[metafore-api] workflow plan failed: ${err.message}`);
+    res.status(400).json({ error: "WORKFLOW_PLAN_FAILED", message: err.message });
+  }
+});
+
+// Run: execute a workflow against the browser-supplied context; returns a log.
+app.post("/api/workflow/run", async (req, res) => {
+  const { workflow, context } = req.body ?? {};
+  try {
+    const result = await runWorkflow({ workflow, context });
+    res.json(result);
+  } catch (err) {
+    console.warn(`[metafore-api] workflow run failed: ${err.message}`);
+    res.status(400).json({ error: "WORKFLOW_RUN_FAILED", message: err.message });
   }
 });
 
