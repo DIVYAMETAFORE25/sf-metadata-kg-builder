@@ -7,6 +7,7 @@ import {
   Plus,
   Lock,
   Share2,
+  PackageOpen,
   type LucideIcon,
 } from "lucide-react";
 import { PIPELINE_STAGES } from "@/lib/pipeline";
@@ -93,6 +94,7 @@ export default function Sidebar() {
           </span>
         </div>
         <NavItem to="/ontology" icon={Share2} label="Graph Ontology" />
+        <NavItem to="/exports" icon={PackageOpen} label="Export Center" />
       </nav>
 
       <div className="space-y-1 border-t border-gray-200 px-3 py-3">

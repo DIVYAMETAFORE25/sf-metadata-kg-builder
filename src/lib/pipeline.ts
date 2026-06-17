@@ -49,7 +49,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     primaryOutput: "canonical_metadata.json",
     route: "/canonical",
     icon: FileJson,
-    implemented: false,
+    implemented: true,
   },
   {
     number: 3,
@@ -99,7 +99,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     primaryOutput: "graph_validation_report.json",
     route: "/validation",
     icon: ShieldCheck,
-    implemented: false,
+    implemented: true,
   },
   {
     number: 7,

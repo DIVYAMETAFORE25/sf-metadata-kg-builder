@@ -14,12 +14,16 @@ import {
   X,
   Download,
   Network,
+  ChevronDown,
+  ChevronUp,
+  Database,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card } from "@/components/ui";
 import GraphCanvas from "@/components/graph/GraphCanvas";
 import { usePipeline } from "@/store/PipelineContext";
-import { cn, downloadJson, formatNumber } from "@/lib/utils";
+import { cn, downloadJson, downloadText, formatNumber } from "@/lib/utils";
+import type { OntologyGraph } from "@/lib/ontology/types";
 import {
   NODE_TYPE_LIST,
   EDGE_TYPE_LIST,
@@ -107,9 +111,12 @@ function circlePositions(
   return pos;
 }
 
+type OntologyTab = "imported" | "generated";
+
 export default function Ontology() {
   const navigate = useNavigate();
-  const { metadata, status, setOntology } = usePipeline();
+  const { metadata, status, setOntology, ontologyGraph, ontologyTTL } = usePipeline();
+  const [activeTab, setActiveTab] = useState<OntologyTab>("imported");
   const [activeType, setActiveType] = useState<string | null>(null);
   const [activeEdge, setActiveEdge] = useState<string | null>(null);
 
@@ -302,6 +309,42 @@ export default function Ontology() {
           </Badge>
         }
       />
+
+      {/* ---- Tab bar ---------------------------------------------------------- */}
+      <div className="mb-5 flex gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 w-fit">
+        {(["imported", "generated"] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={cn(
+              "rounded-lg px-4 py-1.5 text-sm font-medium transition-colors",
+              activeTab === tab
+                ? "bg-white text-gray-900 shadow-xs ring-1 ring-gray-200"
+                : "text-gray-500 hover:text-gray-700"
+            )}
+          >
+            {tab === "imported" ? "Imported / Built-in Ontology" : "Generated Ontology"}
+            {tab === "generated" && ontologyGraph && (
+              <span className="ml-2 rounded-full bg-success-100 px-1.5 py-0.5 text-[10px] font-semibold text-success-700">
+                Ready
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* ---- Generated Ontology tab ----------------------------------------- */}
+      {activeTab === "generated" && (
+        <GeneratedOntologyPanel
+          ontologyGraph={ontologyGraph}
+          ontologyTTL={ontologyTTL}
+          onUploadClick={() => navigate("/upload")}
+        />
+      )}
+
+      {/* ---- Imported / Built-in Ontology tab (all existing content) --------- */}
+      {activeTab === "imported" && (
+        <>
 
       {/* ---- Custom ontology ingestion ------------------------------------ */}
       <Card className="mb-6 p-4">
@@ -888,6 +931,8 @@ export default function Ontology() {
           </p>
         )}
       </div>
+        </>
+      )}
     </AppLayout>
   );
 }
@@ -906,4 +951,135 @@ function ClassChip({ cls }: { cls: ViewClass }) {
 
 function truncate(value: string, max: number): string {
   return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+}
+
+// ---- Generated Ontology panel -------------------------------------------------
+
+function GeneratedOntologyPanel({
+  ontologyGraph,
+  ontologyTTL,
+  onUploadClick,
+}: {
+  ontologyGraph: OntologyGraph | null;
+  ontologyTTL: string | null;
+  onUploadClick: () => void;
+}) {
+  const [ttlExpanded, setTtlExpanded] = useState(false);
+
+  if (!ontologyGraph || !ontologyTTL) {
+    return (
+      <Card className="p-12">
+        <div className="flex flex-col items-center justify-center text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-50 text-gray-400 ring-1 ring-gray-200">
+            <Database size={26} />
+          </div>
+          <h3 className="mt-4 text-base font-semibold text-gray-900">
+            No generated ontology yet
+          </h3>
+          <p className="mt-1 max-w-sm text-sm text-gray-500">
+            Upload a Salesforce metadata bundle. The ec: ontology is generated
+            automatically from the Canonical IR after Stage 2.
+          </p>
+          <Button className="mt-5" icon={UploadCloud} onClick={onUploadClick}>
+            Upload metadata
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+
+  const { metadata, stats } = ontologyGraph;
+  const ttlLines = ontologyTTL.split("\n");
+  const isLong = ttlLines.length > 80;
+  const displayedTTL = ttlExpanded
+    ? ontologyTTL
+    : ttlLines.slice(0, 80).join("\n") + (isLong ? "\n\n# … (truncated)" : "");
+
+  return (
+    <div className="space-y-4">
+      {/* Stats row */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {[
+          { label: "Triples", value: formatNumber(stats.tripleCount) },
+          { label: "Subjects", value: formatNumber(stats.subjectCount) },
+          { label: "Vendor", value: metadata.vendor },
+          { label: "Ontology version", value: metadata.ontologyVersion },
+        ].map(({ label, value }) => (
+          <Card key={label} className="p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+              {label}
+            </div>
+            <div className="mt-1 text-xl font-bold text-gray-900">{value}</div>
+          </Card>
+        ))}
+      </div>
+
+      {/* Source summary */}
+      <Card className="p-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Source
+            </div>
+            <div className="mt-1 font-mono text-sm text-gray-900">
+              {metadata.sourceSystem}
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Generated at
+            </div>
+            <div className="mt-1 text-sm text-gray-700">
+              {new Date(metadata.generatedAt).toLocaleString()}
+            </div>
+          </div>
+          <Button
+            icon={Download}
+            variant="secondary"
+            onClick={() =>
+              downloadText(ontologyTTL, "metafore-salesforce-ontology.ttl", "text/turtle")
+            }
+          >
+            Download .ttl
+          </Button>
+        </div>
+      </Card>
+
+      {/* Turtle preview */}
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+          <span className="text-sm font-semibold text-gray-800">
+            Turtle preview — metafore-salesforce-ontology.ttl
+          </span>
+          <Button
+            variant="secondary"
+            icon={Download}
+            onClick={() =>
+              downloadText(ontologyTTL, "metafore-salesforce-ontology.ttl", "text/turtle")
+            }
+          >
+            Download
+          </Button>
+        </div>
+        <pre className={cn(
+          "overflow-x-auto overflow-y-auto bg-gray-950 p-5 text-[11px] leading-relaxed text-gray-300",
+          !ttlExpanded && "max-h-[440px]"
+        )}>
+          <code>{displayedTTL}</code>
+        </pre>
+        {isLong && (
+          <button
+            onClick={() => setTtlExpanded((v) => !v)}
+            className="flex w-full items-center justify-center gap-1.5 border-t border-gray-800 bg-gray-900 py-2.5 text-xs font-medium text-gray-400 hover:text-gray-200 transition-colors"
+          >
+            {ttlExpanded ? (
+              <><ChevronUp size={14} /> Collapse</>
+            ) : (
+              <><ChevronDown size={14} /> Show full Turtle ({formatNumber(ttlLines.length)} lines)</>
+            )}
+          </button>
+        )}
+      </Card>
+    </div>
+  );
 }

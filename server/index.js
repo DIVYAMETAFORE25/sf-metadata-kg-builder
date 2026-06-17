@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import { enrichWithLlm } from "./llm.js";
 import { enrichWithClaude } from "./claude.js";
 import { listOrgs, retrieveOrg, loginOrg } from "./retrieve.js";
+import salesforceOAuthRouter from "./oauth/salesforce.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -105,6 +106,10 @@ app.post("/api/enrich", async (req, res) => {
         : "No enrichment provider succeeded.",
   });
 });
+
+// --- OAuth Web Server Flow (placeholder — not yet implemented) ----------------
+// Routes: GET /start, GET /callback, GET /status, POST /disconnect
+app.use("/api/oauth/salesforce", salesforceOAuthRouter);
 
 // --- Live org retrieval (real `sf` CLI, no simulation) -----------------------
 

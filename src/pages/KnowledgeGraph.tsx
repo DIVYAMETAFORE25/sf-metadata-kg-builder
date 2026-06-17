@@ -22,6 +22,7 @@ import { downloadJson, formatNumber, cn } from "@/lib/utils";
 import {
   buildKnowledgeGraph,
   mergeLlmRelationships,
+  fromOntologyGraph,
   NODE_TYPE_LIST,
   NODE_TYPES,
   DERIVATION_STYLES,
@@ -45,9 +46,12 @@ function pct(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
+type GraphSource = "metadata" | "ontology";
+
 export default function KnowledgeGraph() {
   const navigate = useNavigate();
-  const { metadata, status, bundleName, ontology } = usePipeline();
+  const { metadata, status, bundleName, ontology, ontologyGraph } = usePipeline();
+  const [graphSource, setGraphSource] = useState<GraphSource>("metadata");
   const [options, setOptions] = useState<BuildGraphOptions>({
     includeFields: false,
     includeRecordTypes: true,
@@ -71,22 +75,31 @@ export default function KnowledgeGraph() {
     getLlmStatus().then(setLlmStatus);
   }, []);
 
+  // Ontology-sourced graph (Phase 8 alternate view).
+  const ontologyBase = useMemo(() => {
+    if (!ontologyGraph) return null;
+    return fromOntologyGraph(ontologyGraph);
+  }, [ontologyGraph]);
+
   // Rule-built base graph. The graph is always built FROM the metadata. When a
   // custom ontology is uploaded it is used only as a *blueprint*: metadata
   // objects are classified against its classes and connected using its object
   // properties — the metadata artifacts remain the nodes.
-  const base = useMemo(() => {
+  const metadataBase = useMemo(() => {
     if (!metadata) return null;
     if (ontology) return buildGraphWithOntologyBlueprint(ontology, metadata, options);
     return buildKnowledgeGraph(metadata, options);
   }, [metadata, options, ontology]);
 
-  // Hybrid graph: base graph with LLM relationships merged in (if any).
+  const base = graphSource === "ontology" ? ontologyBase : metadataBase;
+
+  // Hybrid graph: base graph with LLM relationships merged in (metadata source only).
   const graph = useMemo(() => {
     if (!base) return null;
+    if (graphSource === "ontology") return base;
     if (!llmRelationships.length) return base;
     return mergeLlmRelationships(base, llmRelationships);
-  }, [base, llmRelationships]);
+  }, [base, llmRelationships, graphSource]);
 
   const filtered = useMemo(() => {
     if (!graph) return { nodes: [], edges: [] };
@@ -351,6 +364,32 @@ export default function KnowledgeGraph() {
           caption={`${graph.stats.hybridEdgeCount} confirmed · ${graph.stats.llmEdgeCount} new`}
         />
       </div>
+
+      {/* Source toggle (only shown when ontology graph is available) */}
+      {ontologyBase && (
+        <div className="mb-4 flex items-center gap-2 rounded-xl border border-brand-100 bg-brand-50 px-4 py-2.5">
+          <span className="text-xs font-semibold text-brand-700">Graph source:</span>
+          {(["metadata", "ontology"] as const).map((src) => (
+            <button
+              key={src}
+              onClick={() => setGraphSource(src)}
+              className={cn(
+                "rounded-lg px-3 py-1 text-xs font-semibold transition-colors",
+                graphSource === src
+                  ? "bg-brand-700 text-white"
+                  : "bg-white text-brand-700 ring-1 ring-brand-200 hover:bg-brand-100"
+              )}
+            >
+              {src === "metadata" ? "Salesforce Graph (default)" : "Ontology Graph (ec:)"}
+            </button>
+          ))}
+          {graphSource === "ontology" && (
+            <span className="ml-auto text-xs text-brand-500">
+              Built from {ontologyBase.stats.nodeCount} nodes · {ontologyBase.stats.edgeCount} edges
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Controls */}
       <Card className="mb-4 p-4">
