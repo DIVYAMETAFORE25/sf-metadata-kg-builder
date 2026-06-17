@@ -21,7 +21,6 @@ import {
   StatTile,
   TechnicalDetail,
 } from "@/components/ui";
-import PhaseStrip from "@/components/PhaseStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, cn } from "@/lib/utils";
 import { buildBusinessSpec } from "@/lib/business-spec";
@@ -94,10 +93,6 @@ export default function BusinessSpec() {
           </div>
         }
       />
-
-      <div className="mb-5">
-        <PhaseStrip currentId="brd" />
-      </div>
 
       {/* Readiness */}
       <div

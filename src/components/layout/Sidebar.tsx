@@ -1,17 +1,17 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
-  UploadCloud,
+  Workflow,
+  Award,
+  FileText,
+  Fingerprint,
+  Share2,
   BookOpen,
   Settings,
   Plus,
-  Lock,
-  Share2,
-  Award,
-  Fingerprint,
   type LucideIcon,
 } from "lucide-react";
-import { PIPELINE_STAGES } from "@/lib/pipeline";
+import { RUN_PHASES } from "@/lib/run/phases";
 import { usePipeline } from "@/store/PipelineContext";
 import { cn } from "@/lib/utils";
 
@@ -19,17 +19,17 @@ function NavItem({
   to,
   icon: Icon,
   label,
-  locked = false,
+  end = false,
 }: {
   to: string;
   icon: LucideIcon;
   label: string;
-  locked?: boolean;
+  end?: boolean;
 }) {
   return (
     <NavLink
       to={to}
-      end={to === "/"}
+      end={end || to === "/"}
       className={({ isActive }) =>
         cn(
           "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -41,16 +41,19 @@ function NavItem({
     >
       <Icon size={18} className="shrink-0 text-gray-400 group-hover:text-gray-600" />
       <span className="truncate">{label}</span>
-      {locked && <Lock size={13} className="ml-auto text-gray-300" />}
     </NavLink>
   );
 }
 
 export default function Sidebar() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { reset } = usePipeline();
 
-  const newPipeline = () => {
+  // The "Migration Run" gateway is active whenever you're on any run-phase route.
+  const onRun = RUN_PHASES.some((p) => p.route === pathname);
+
+  const newRun = () => {
     reset();
     navigate("/upload");
   };
@@ -71,30 +74,35 @@ export default function Sidebar() {
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
         <NavItem to="/" icon={LayoutDashboard} label="Overview" />
-        <NavItem to="/upload" icon={UploadCloud} label="Upload Metadata" />
 
-        <div className="px-3 pb-1 pt-4">
-          <span className="eyebrow text-[9px] font-semibold text-gray-400">
-            Pipeline Stages
-          </span>
-        </div>
-
-        {PIPELINE_STAGES.map((stage) => (
-          <NavItem
-            key={stage.id}
-            to={stage.route}
-            icon={stage.icon as LucideIcon}
-            label={`${stage.number}. ${stage.short}`}
-            locked={!stage.implemented}
+        {/* Gateway into the 7-phase run (active on any phase route). */}
+        <button
+          onClick={() => navigate("/upload")}
+          className={cn(
+            "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
+            onRun
+              ? "bg-brand-50 text-brand-700 ring-1 ring-brand-100"
+              : "text-gray-700 hover:bg-gray-50"
+          )}
+        >
+          <Workflow
+            size={18}
+            className={cn(
+              "shrink-0",
+              onRun ? "text-brand-600" : "text-gray-400 group-hover:text-gray-600"
+            )}
           />
-        ))}
+          <span className="truncate">Migration Run</span>
+          <span className="ml-auto text-[9px] font-bold text-gray-300">7</span>
+        </button>
 
         <div className="px-3 pb-1 pt-4">
           <span className="eyebrow text-[9px] font-semibold text-gray-400">
-            Proof
+            Outputs
           </span>
         </div>
         <NavItem to="/certificate" icon={Award} label="Certificate" />
+        <NavItem to="/brd" icon={FileText} label="Business Spec" />
         <NavItem to="/lineage" icon={Fingerprint} label="Lineage" />
 
         <div className="px-3 pb-1 pt-4">
@@ -112,11 +120,11 @@ export default function Sidebar() {
 
       <div className="px-3 pb-4">
         <button
-          onClick={newPipeline}
+          onClick={newRun}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800"
         >
           <Plus size={16} />
-          New Pipeline
+          New Run
         </button>
       </div>
     </aside>

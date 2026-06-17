@@ -19,7 +19,7 @@ import {
   StatTile,
   TechnicalDetail,
 } from "@/components/ui";
-import PhaseStrip from "@/components/PhaseStrip";
+import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, cn } from "@/lib/utils";
 import { buildCanonicalModel, type CanonicalEntity } from "@/lib/canonical";
@@ -75,7 +75,7 @@ export default function CanonicalJson() {
       />
 
       <div className="mb-5">
-        <PhaseStrip currentId="canonical" />
+        <RunStrip />
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

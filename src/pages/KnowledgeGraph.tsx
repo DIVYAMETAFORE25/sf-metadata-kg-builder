@@ -15,6 +15,7 @@ import {
   Share2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
+import RunStrip from "@/components/RunStrip";
 import {
   Badge,
   Button,
@@ -259,6 +260,10 @@ export default function KnowledgeGraph() {
           </>
         }
       />
+
+      <div className="mb-5">
+        <RunStrip />
+      </div>
 
       {/* Active ontology banner */}
       {ontology && (
