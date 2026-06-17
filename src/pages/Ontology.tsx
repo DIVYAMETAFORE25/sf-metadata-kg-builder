@@ -9,7 +9,6 @@ import {
   UploadCloud,
   FileCode2,
   Loader2,
-  AlertCircle,
   CheckCircle2,
   X,
   Download,
@@ -17,7 +16,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, InfoTip } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorNotice,
+  InfoTip,
+  SectionHeading,
+} from "@/components/ui";
 import GraphCanvas from "@/components/graph/GraphCanvas";
 import { usePipeline } from "@/store/PipelineContext";
 import { cn, downloadJson, formatNumber } from "@/lib/utils";
@@ -323,36 +329,40 @@ export default function Ontology() {
       />
 
       {/* ---- Custom ontology ingestion ------------------------------------ */}
-      <Card className="mb-6 p-4">
-        <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-          <UploadCloud size={16} className="text-brand-600" /> Ingest a custom
-          ontology
-        </div>
-        <p className="mt-0.5 text-xs text-gray-500">
-          Upload an ontology file (Turtle <code className="font-mono">.ttl</code>,
-          RDF/XML <code className="font-mono">.rdf</code>/
-          <code className="font-mono">.owl</code>, or JSON-LD{" "}
-          <code className="font-mono">.jsonld</code>). The knowledge graph is then
-          rebuilt against your ontology — Salesforce artifacts are mapped onto its
-          classes and related using its object properties.
-        </p>
+      <Card className="p-5">
+        <SectionHeading
+          title={
+            <>
+              <UploadCloud size={16} className="text-brand-600" />
+              Ingest a custom ontology
+            </>
+          }
+          hint={
+            <>
+              Upload Turtle <code className="font-mono">.ttl</code>, RDF/XML{" "}
+              <code className="font-mono">.rdf</code>/
+              <code className="font-mono">.owl</code>, or JSON-LD{" "}
+              <code className="font-mono">.jsonld</code>. The knowledge graph is
+              rebuilt against it — Salesforce artifacts map onto its classes and
+              link via its object properties.
+            </>
+          }
+        />
 
         {/* Headline preset: the Metafore ec: concept model as target vocabulary. */}
         {!imported && (
-          <div className="mt-3 flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
+          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
                 <Sparkles size={16} />
               </span>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-gray-900">
-                  Load the {EC_CONCEPT_MODEL.title}
-                  <InfoTip
-                    text="The shared Enterprise Concept vocabulary every system maps onto. Our verification checks and the Migration Completeness Certificate are proven against this model."
-                  />
+                  {EC_CONCEPT_MODEL.title}
+                  <InfoTip text="The shared Enterprise Concept vocabulary every system maps onto. Verification and the Migration Completeness Certificate are proven against this model." />
                 </div>
                 <p className="mt-0.5 text-xs text-gray-600">
-                  {EC_CONCEPT_MODEL.description}
+                  Use it as the target vocabulary — no file needed.
                 </p>
               </div>
             </div>
@@ -418,27 +428,27 @@ export default function Ontology() {
             )}
           </div>
         ) : (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-success-200 bg-success-50 px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 size={18} className="shrink-0 text-success-600" />
-              <div className="text-sm">
-                <p className="font-semibold text-success-800">
-                  {imported.source}
-                </p>
-                <p className="text-xs text-success-700">
-                  {imported.format.toUpperCase()} · {imported.classes.length}{" "}
-                  classes · {imported.properties.length} properties
-                  {imported.individuals.length > 0 &&
-                    ` · ${imported.individuals.length} individuals · ${imported.relationships.length} relationships`}
-                  {customGraph
-                    ? ` · ${customGraph.mappedCount} artifacts mapped`
-                    : ""}
-                </p>
-              </div>
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-success-200 bg-success-50 px-4 py-3.5">
+            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/70 text-success-600 ring-1 ring-inset ring-success-200">
+              <CheckCircle2 size={15} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-success-800">
+                {imported.source}
+              </p>
+              <p className="mt-0.5 text-sm leading-relaxed text-success-700">
+                {imported.format.toUpperCase()} · {imported.classes.length}{" "}
+                classes · {imported.properties.length} properties
+                {imported.individuals.length > 0 &&
+                  ` · ${imported.individuals.length} individuals · ${imported.relationships.length} relationships`}
+                {customGraph
+                  ? ` · ${customGraph.mappedCount} artifacts mapped`
+                  : ""}
+              </p>
             </div>
             <button
               onClick={clearImport}
-              className="flex items-center gap-1 text-xs font-semibold text-success-700 hover:underline"
+              className="flex shrink-0 items-center gap-1 text-xs font-semibold text-success-700 hover:underline"
             >
               <X size={14} /> Remove
             </button>
@@ -446,28 +456,27 @@ export default function Ontology() {
         )}
 
         {importError && (
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
-            <AlertCircle size={18} className="mt-0.5 shrink-0" />
-            <div>
-              <p className="font-semibold">Could not import ontology</p>
-              <p className="mt-0.5 text-error-600">{importError}</p>
-            </div>
-          </div>
+          <ErrorNotice
+            title="Could not import ontology"
+            message={importError}
+          />
         )}
 
         {imported && imported.warnings.length > 0 && (
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
-            <Info size={18} className="mt-0.5 shrink-0" />
-            <div>
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3.5 text-sm text-warning-700">
+            <Info size={18} className="mt-0.5 shrink-0 text-warning-600" />
+            <div className="space-y-0.5">
               {imported.warnings.map((w, i) => (
-                <p key={i}>{w}</p>
+                <p key={i} className="leading-relaxed">
+                  {w}
+                </p>
               ))}
             </div>
           </div>
         )}
 
         {imported && !metadata && status !== "ready" && (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
             <span className="flex items-center gap-2">
               <Info size={16} className="text-gray-400" />
               Upload &amp; parse a Salesforce metadata bundle to generate the graph
@@ -486,7 +495,7 @@ export default function Ontology() {
 
       {/* ---- Imported ontology's own instance graph ----------------------- */}
       {instanceGraph && instanceGraph.nodes.length > 0 && (
-        <Card className="mb-6 overflow-hidden p-0">
+        <Card className="mt-5 overflow-hidden p-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
@@ -533,7 +542,7 @@ export default function Ontology() {
 
       {/* ---- Ontology-driven graph result --------------------------------- */}
       {customGraph && (
-        <Card className="mb-6 overflow-hidden p-0">
+        <Card className="mt-5 overflow-hidden p-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
@@ -586,7 +595,7 @@ export default function Ontology() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
         {/* Schema diagram */}
         <Card className="relative overflow-hidden p-0">
           <div className="border-b border-gray-100 px-4 py-3">
@@ -762,7 +771,7 @@ export default function Ontology() {
           {/* Derivation legend (built-in ontology only) */}
           {!usingImported && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-gray-100 px-4 py-3">
-              <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
+              <span className="eyebrow text-[10px] font-bold text-gray-400">
                 Edge source
               </span>
               {DERIVATION_STYLE_LIST.map((d) => (
@@ -790,16 +799,20 @@ export default function Ontology() {
 
         {/* Class / node-label catalogue */}
         <Card className="flex flex-col p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-            <Boxes size={16} className="text-brand-600" />{" "}
-            {usingImported ? "Ontology classes" : "Node labels"}
-          </div>
-          <p className="mt-0.5 text-xs text-gray-500">
-            {usingImported
-              ? "Classes declared in the imported ontology."
-              : "The typed entities extracted from the metadata."}
-          </p>
-          <div className="mt-3 flex max-h-[440px] flex-col gap-1.5 overflow-y-auto">
+          <SectionHeading
+            title={
+              <>
+                <Boxes size={16} className="text-brand-600" />
+                {usingImported ? "Ontology classes" : "Node labels"}
+              </>
+            }
+            hint={
+              usingImported
+                ? "Classes declared in the imported ontology."
+                : "The typed entities extracted from the metadata."
+            }
+          />
+          <div className="flex max-h-[440px] flex-col gap-1.5 overflow-y-auto">
             {viewClasses.map((c) => (
               <button
                 key={c.id}
@@ -834,7 +847,7 @@ export default function Ontology() {
       </div>
 
       {/* Relationship type table */}
-      <Card className="mt-4 overflow-hidden p-0">
+      <Card className="mt-5 overflow-hidden p-0">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-800">
           <GitBranch size={16} className="text-brand-600" />{" "}
           {usingImported ? "Object properties" : "Relationship types"}
@@ -842,7 +855,7 @@ export default function Ontology() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+              <tr className="bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
                 <th className="px-4 py-2.5">Relationship</th>
                 <th className="px-4 py-2.5">From</th>
                 <th className="px-4 py-2.5">To</th>
@@ -876,10 +889,10 @@ export default function Ontology() {
                     }}
                     onMouseLeave={() => setActiveEdge(null)}
                     className={cn(
-                      "border-b border-gray-50 transition-colors",
+                      "transition-colors",
                       activeEdge === link.id
-                        ? "bg-gray-50"
-                        : "hover:bg-gray-50/60"
+                        ? "bg-gray-100"
+                        : "even:bg-gray-50/40 hover:bg-gray-50/60"
                     )}
                   >
                     <td className="px-4 py-2.5">
@@ -917,7 +930,7 @@ export default function Ontology() {
         </div>
       </Card>
 
-      <div className="mt-4 flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+      <div className="mt-5 flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
         <Info size={18} className="mt-0.5 shrink-0 text-gray-400" />
         {usingImported ? (
           <p>

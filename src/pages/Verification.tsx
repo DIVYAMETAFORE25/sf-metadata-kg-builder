@@ -13,7 +13,15 @@ import {
   FileCheck2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, EmptyState, StatTile, InfoTip } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  StatTile,
+  InfoTip,
+  SectionHeading,
+} from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, cn } from "@/lib/utils";
 import { buildKnowledgeGraph } from "@/lib/graph";
@@ -164,7 +172,7 @@ export default function Verification() {
       </div>
 
       {/* Stat tiles */}
-      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile code="VERDICT" value={verified ? "Verified" : "Held"} label="Eligibility" icon={verified ? CheckCircle2 : PauseCircle} highlight />
         <StatTile code="BLOCKING" value={`${stats.blockingPassed}/${stats.blockingTotal}`} label="Blocking passed" caption={stats.blockingFailed ? `${stats.blockingFailed} failed` : "all clear"} icon={ShieldCheck} />
         <StatTile code="ADVISORY" value={stats.advisoryFlagged} label="Advisory flags" caption={`of ${stats.advisoryTotal} checks`} icon={AlertTriangle} />
@@ -175,10 +183,11 @@ export default function Verification() {
       <ShaclCard shacl={shacl} error={shaclError} />
 
       {/* Blocking */}
-      <SectionHeader
+      <SectionHeading
+        className="mt-5"
         title="Blocking checks"
-        hint="Must pass to certify"
         tip="A single failure here holds the graph — it cannot be certified until resolved."
+        actions={<Badge tone="gray">Must pass to certify</Badge>}
       />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {blocking.map((c) => (
@@ -187,10 +196,11 @@ export default function Verification() {
       </div>
 
       {/* Advisory */}
-      <SectionHeader
+      <SectionHeading
+        className="mt-5"
         title="Advisory checks"
-        hint="Quality flags · don't block"
         tip="Driven by our confidence model — these never block certifying, they tell you what to review."
+        actions={<Badge tone="gray">Quality flags · don't block</Badge>}
       />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {advisory.map((c) => (
@@ -212,7 +222,7 @@ function ShaclCard({
 
   if (error) {
     return (
-      <Card className="mt-4 border-gray-200 p-4">
+      <Card className="mt-5 border-gray-200 p-4">
         <div className="flex items-center gap-2.5">
           <FileCheck2 size={18} className="shrink-0 text-gray-400" />
           <div>
@@ -230,7 +240,7 @@ function ShaclCard({
 
   if (shacl === "loading" || shacl === null) {
     return (
-      <Card className="mt-4 border-gray-200 p-4">
+      <Card className="mt-5 border-gray-200 p-4">
         <div className="flex items-center gap-2.5 text-sm text-gray-500">
           <Loader2 size={18} className="animate-spin text-brand-600" />
           Running the SHACL shape suite over the graph…
@@ -245,7 +255,7 @@ function ShaclCard({
   return (
     <Card
       className={cn(
-        "mt-4 p-4",
+        "mt-5 p-4",
         conforms ? "border-success-200 bg-success-50/40" : "border-error-200 bg-error-50/40"
       )}
     >
@@ -267,8 +277,13 @@ function ShaclCard({
               {shacl.summary.advisoryWarningCount} advisory ·{" "}
               <span className="font-medium">{shacl.summary.shapeSuiteVersion}</span>
             </p>
-            <p className="mt-0.5 break-all font-mono text-[11px] text-gray-400">
-              {shacl.summary.validationReportHash}
+            <p
+              className="mt-0.5 truncate font-mono text-[11px] text-gray-400"
+              title={shacl.summary.validationReportHash}
+            >
+              {shacl.summary.validationReportHash.length > 20
+                ? `${shacl.summary.validationReportHash.slice(0, 20)}…`
+                : shacl.summary.validationReportHash}
             </p>
           </div>
         </div>
@@ -286,28 +301,31 @@ function ShaclCard({
         <div className="mt-3 overflow-x-auto rounded-xl border border-gray-100 bg-white">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                <th className="px-3 py-2">Severity</th>
-                <th className="px-3 py-2">Node</th>
-                <th className="px-3 py-2">Path</th>
-                <th className="px-3 py-2">Message</th>
+              <tr className="border-b border-gray-100 bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                <th className="px-4 py-2.5">Severity</th>
+                <th className="px-4 py-2.5">Node</th>
+                <th className="px-4 py-2.5">Path</th>
+                <th className="px-4 py-2.5">Message</th>
               </tr>
             </thead>
             <tbody>
               {findings.map((f) => (
-                <tr key={f.id} className="border-b border-gray-50 last:border-0">
-                  <td className="px-3 py-1.5">
+                <tr
+                  key={f.id}
+                  className="border-b border-gray-50 transition-colors last:border-0 hover:bg-gray-50/60"
+                >
+                  <td className="px-4 py-2.5">
                     <Badge tone={f.severity === "Violation" ? "error" : "warning"}>
                       {f.severity === "Violation" ? "Blocking" : "Advisory"}
                     </Badge>
                   </td>
-                  <td className="px-3 py-1.5 font-mono text-[11px] text-gray-700">
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-gray-700">
                     {f.focusNode}
                   </td>
-                  <td className="px-3 py-1.5 font-mono text-[11px] text-gray-500">
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-gray-500">
                     {f.resultPath ?? "—"}
                   </td>
-                  <td className="px-3 py-1.5 text-gray-600">{f.message}</td>
+                  <td className="px-4 py-2.5 text-gray-600">{f.message}</td>
                 </tr>
               ))}
             </tbody>
@@ -315,26 +333,6 @@ function ShaclCard({
         </div>
       )}
     </Card>
-  );
-}
-
-function SectionHeader({
-  title,
-  hint,
-  tip,
-}: {
-  title: string;
-  hint: string;
-  tip: string;
-}) {
-  return (
-    <div className="mb-3 mt-7 flex items-center gap-2">
-      <h3 className="text-sm font-bold uppercase tracking-wide text-gray-500">
-        {title}
-      </h3>
-      <Badge tone="gray">{hint}</Badge>
-      <InfoTip text={tip} />
-    </div>
   );
 }
 

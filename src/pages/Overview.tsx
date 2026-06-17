@@ -16,7 +16,14 @@ import {
   Award,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, ProgressBar, StatTile } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  ProgressBar,
+  SectionHeading,
+  StatTile,
+} from "@/components/ui";
 import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { PIPELINE_STAGES } from "@/lib/pipeline";
@@ -79,8 +86,8 @@ export default function Overview() {
       />
 
       {/* Pipeline map */}
-      <Card accent className="mb-6 p-4">
-        <div className="mb-3 flex items-center gap-2">
+      <Card accent className="p-4">
+        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="eyebrow text-[10px] font-bold text-brand-700">
             Pipeline
           </span>
@@ -92,7 +99,7 @@ export default function Overview() {
       </Card>
 
       {/* KPI tiles */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <StatTile
           code="STAGE 01"
           value={dash(objects)}
@@ -133,8 +140,8 @@ export default function Overview() {
 
       {/* Migration status (proof readiness) */}
       {proof && (
-        <div className="mt-6">
-          <div className="mb-3 flex items-center gap-2">
+        <div className="mt-5">
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="eyebrow text-[10px] font-bold text-brand-700">
               Migration status
             </span>
@@ -192,7 +199,7 @@ export default function Overview() {
       )}
 
       {/* Stage progress cards */}
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {PIPELINE_STAGES.slice(0, 3).map((stage) => {
           const isParser = stage.id === "parser";
           const active = isParser && hasData;
@@ -241,19 +248,22 @@ export default function Overview() {
       </div>
 
       {/* Parser health */}
-      <Card accent className="mt-6 p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Parser Health</h2>
-          {hasData && (
-            <span className="flex items-center gap-1.5 text-xs text-gray-400">
-              <Clock size={13} />
-              Parsed {new Date(metadata.org.parsedAt).toLocaleTimeString()}
-            </span>
-          )}
-        </div>
+      <Card accent className="mt-5 p-5">
+        <SectionHeading
+          title="Parser health"
+          hint="Stage 1 ingestion summary for the current metadata bundle."
+          actions={
+            hasData && (
+              <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                <Clock size={13} />
+                Parsed {new Date(metadata.org.parsedAt).toLocaleTimeString()}
+              </span>
+            )
+          }
+        />
 
         {hasData ? (
-          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="space-y-3">
               <HealthRow
                 label="Files scanned"
@@ -276,10 +286,8 @@ export default function Overview() {
             </div>
 
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-              <h3 className="text-xs font-semibold text-gray-500">
-                Artifact breakdown
-              </h3>
-              <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              <SectionHeading title="Artifact breakdown" />
+              <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                 <BreakdownRow label="Objects" value={objects} />
                 <BreakdownRow label="Fields" value={fields} />
                 <BreakdownRow label="Record Types" value={recordTypes} />
@@ -301,7 +309,7 @@ export default function Overview() {
             </div>
           </div>
         ) : (
-          <div className="mt-5 flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-brand-600 shadow-xs ring-1 ring-gray-200">
               <UploadCloud size={22} />
             </div>

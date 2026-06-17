@@ -21,7 +21,7 @@ export default function InfoPage({ variant }: { variant: "docs" | "settings" }) 
           description="Parsing and graph building run in the browser. LLM enrichment runs through the backend proxy, which holds your OpenAI key server-side."
         />
 
-        <Card className="mb-6 p-6">
+        <Card className="p-5">
           <h2 className="mb-3 text-base font-semibold text-gray-900">
             LLM enrichment
           </h2>
@@ -49,7 +49,7 @@ export default function InfoPage({ variant }: { variant: "docs" | "settings" }) 
           {llm && !llm.llmConfigured && (
             <div className="mt-4 rounded-xl bg-gray-50 p-4 text-xs leading-relaxed text-gray-600">
               <p className="font-semibold text-gray-700">To enable AI enrichment:</p>
-              <ol className="mt-1.5 list-decimal space-y-0.5 pl-4">
+              <ol className="mt-1.5 list-decimal space-y-1 pl-4">
                 <li>
                   Copy <code className="font-mono">.env.example</code> to{" "}
                   <code className="font-mono">.env</code>
@@ -66,7 +66,7 @@ export default function InfoPage({ variant }: { variant: "docs" | "settings" }) 
           )}
         </Card>
 
-        <Card className="p-6">
+        <Card className="mt-5 p-5">
           <h2 className="mb-3 text-base font-semibold text-gray-900">System</h2>
           <dl className="divide-y divide-gray-100 text-sm">
             <Row label="Parser version" value="1.0.0" />
@@ -88,8 +88,10 @@ export default function InfoPage({ variant }: { variant: "docs" | "settings" }) 
         description="From raw Salesforce source metadata to a Metafore-ready knowledge graph. The key design decision is to build the graph from a normalized metadata contract, not directly from Salesforce file structures."
       />
 
-      <Card className="mb-6 p-6">
-        <h2 className="text-base font-semibold text-gray-900">Stage 1 — Metadata Parser (implemented)</h2>
+      <Card className="p-5">
+        <h2 className="text-base font-semibold text-gray-900">
+          Stage 1 — Metadata Parser (implemented)
+        </h2>
         <p className="mt-2 text-sm leading-relaxed text-gray-600">
           The parser is metadata-type aware. It reads each Salesforce artifact
           according to its structural meaning rather than treating files as plain
@@ -105,7 +107,7 @@ export default function InfoPage({ variant }: { variant: "docs" | "settings" }) 
         </ul>
       </Card>
 
-      <Card className="p-6">
+      <Card className="mt-5 p-5">
         <h2 className="text-base font-semibold text-gray-900">End-to-end stages</h2>
         <ol className="mt-4 space-y-3">
           {PIPELINE_STAGES.map((s) => (

@@ -8,9 +8,16 @@ import {
   UploadCloud,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, EmptyState, StatTile } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  SegmentedControl,
+  StatTile,
+} from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
-import { downloadJson, cn } from "@/lib/utils";
+import { downloadJson } from "@/lib/utils";
 import {
   buildKnowledgeGraph,
   DERIVATION_STYLES,
@@ -122,24 +129,16 @@ export default function Relationships() {
 
       {/* Filter + legend */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5">
-          {([
-            { id: "all", label: `All (${counts.total})` },
-            { id: "direct", label: `Direct (${counts.direct})` },
-            { id: "inferred", label: `Inferred (${counts.inferred})` },
-          ] as { id: Filter; label: string }[]).map((o) => (
-            <button
-              key={o.id}
-              onClick={() => setFilter(o.id)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                filter === o.id ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"
-              )}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl<Filter>
+          size="sm"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "all", label: `All (${counts.total})` },
+            { value: "direct", label: `Direct (${counts.direct})` },
+            { value: "inferred", label: `Inferred (${counts.inferred})` },
+          ]}
+        />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {DERIVATION_STYLE_LIST.map((d) => (
             <span key={d.id} className="flex items-center gap-1.5 text-xs text-gray-600">
@@ -150,11 +149,11 @@ export default function Relationships() {
         </div>
       </div>
 
-      <Card accent className="mt-4 overflow-hidden p-0">
+      <Card accent className="mt-5 overflow-hidden p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+              <tr className="border-b border-gray-100 bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
                 <th className="px-4 py-2.5">From</th>
                 <th className="px-4 py-2.5">Relationship</th>
                 <th className="px-4 py-2.5">To</th>
@@ -168,7 +167,7 @@ export default function Relationships() {
                 const style = DERIVATION_STYLES[r.derivation as keyof typeof DERIVATION_STYLES];
                 const band = confidenceBand(r.confidence);
                 return (
-                  <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50/60">
+                  <tr key={r.id} className="border-b border-gray-50 transition-colors hover:bg-gray-50/60">
                     <td className="px-4 py-2.5 font-medium text-gray-800">{r.from}</td>
                     <td className="px-4 py-2.5">
                       <span className="font-mono text-[11px] font-semibold text-brand-700">{r.type}</span>

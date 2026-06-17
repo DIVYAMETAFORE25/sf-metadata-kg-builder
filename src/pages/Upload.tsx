@@ -15,7 +15,14 @@ import {
   Trash2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, ErrorNotice } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorNotice,
+  SectionHeading,
+  SegmentedControl,
+} from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
 import {
   listOrgs,
@@ -82,6 +89,10 @@ export default function UploadPage() {
   const [authUrl, setAuthUrl] = useState("");
   const [authConnecting, setAuthConnecting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  // --- Which connection method panel is shown (presentation only) ---
+  const [connectMethod, setConnectMethod] = useState<
+    "retrieve" | "login" | "authUrl"
+  >("retrieve");
 
   const refreshOrgs = useCallback(async (preferred?: string) => {
     setOrgsLoading(true);
@@ -196,7 +207,7 @@ export default function UploadPage() {
       />
 
       {restored && metadata && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-2.5 text-sm text-success-700">
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-2.5 text-sm text-success-700">
           <CheckCircle2 size={16} className="shrink-0" />
           Restored your last session — {metadata.objects.length} objects,{" "}
           {metadata.fields.length} fields. (Stored locally; nothing left your machine.)
@@ -204,7 +215,7 @@ export default function UploadPage() {
       )}
 
       {recent.length > 0 && (
-        <Card className="mb-6 p-4">
+        <Card className="mb-5 p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
               <History size={16} className="text-brand-600" /> Recent sessions
@@ -262,7 +273,7 @@ export default function UploadPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div
             onDragOver={(e) => {
@@ -383,7 +394,7 @@ export default function UploadPage() {
         </Card>
       </div>
 
-      <Card className="mt-6 p-5">
+      <Card className="mt-5 p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <ServerCog size={20} />
@@ -391,20 +402,33 @@ export default function UploadPage() {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-semibold text-gray-900">
-                Retrieve from a connected org
+                Connect a Salesforce org
               </h3>
               <Badge tone="brand">live · 100% real</Badge>
               <Badge tone="success">read-only · metadata only · no records</Badge>
             </div>
             <p className="mt-0.5 text-sm text-gray-500">
-              Pull metadata straight from a Salesforce org you've authenticated
-              with the <code className="rounded bg-gray-100 px-1 py-0.5 text-xs">sf</code> CLI.
-              Same parser as an upload — no zip, no simulation. It only{" "}
+              Pull metadata straight from a Salesforce org — the same parser as
+              an upload, no zip, no simulation. It only{" "}
               <span className="font-medium text-gray-600">reads</span> config; it
               never writes to the org.
             </p>
 
-            {orgsLoading ? (
+            <SegmentedControl<"retrieve" | "login" | "authUrl">
+              className="mt-4"
+              size="sm"
+              options={[
+                { value: "retrieve", label: "Retrieve", icon: DownloadCloud },
+                { value: "login", label: "Login", icon: Plug },
+                { value: "authUrl", label: "Auth URL", icon: KeyRound },
+              ]}
+              value={connectMethod}
+              onChange={setConnectMethod}
+            />
+
+            {connectMethod === "retrieve" && (
+              <>
+                {orgsLoading ? (
               <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
                 <Loader2 size={16} className="animate-spin" /> Looking for
                 connected orgs…
@@ -484,19 +508,18 @@ export default function UploadPage() {
                 }
               />
             )}
+              </>
+            )}
 
-            <div className="mt-5 border-t border-gray-100 pt-4">
-              <p className="text-sm font-semibold text-gray-900">
-                Connect a new org
-              </p>
-              <p className="mt-0.5 text-sm text-gray-500">
-                Add any Salesforce org. When you click Connect, a secure
-                Salesforce login page opens in your browser — sign in there with
-                your Salesforce ID &amp; password.{" "}
-                <span className="text-gray-400">We never see your password.</span>
-              </p>
+            {connectMethod === "login" && (
+            <div className="mt-4">
+              <SectionHeading
+                className="mb-3"
+                title="Connect a new org"
+                hint="Add any Salesforce org. A secure Salesforce login page opens in your browser — sign in there with your Salesforce ID & password. We never see your password."
+              />
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium text-gray-600">
                     Org nickname
@@ -592,7 +615,7 @@ export default function UploadPage() {
                 {connecting ? (
                   <span className="text-xs text-gray-500">
                     A Salesforce login page opened in a new window — sign in
-                    there. This org then appears in the dropdown above.
+                    there. This org then appears under the Retrieve tab.
                   </span>
                 ) : (
                   <span className="text-xs text-gray-400">
@@ -618,20 +641,17 @@ export default function UploadPage() {
                 />
               )}
             </div>
+            )}
 
             {/* Auth-URL connect — headless / Docker (no browser in container). */}
-            <div className="mt-5 border-t border-gray-100 pt-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-semibold text-gray-900">
-                  Or connect with an auth URL
-                </p>
-                <Badge tone="brand">works in Docker / headless</Badge>
-              </div>
-              <p className="mt-0.5 text-sm text-gray-500">
-                When the app runs in a container there's no browser to log in
-                with. Generate an auth URL once on your own machine, then paste
-                it here.
-              </p>
+            {connectMethod === "authUrl" && (
+            <div className="mt-4">
+              <SectionHeading
+                className="mb-3"
+                title="Connect with an auth URL"
+                hint="When the app runs in a container there's no browser to log in with. Generate an auth URL once on your own machine, then paste it here."
+                actions={<Badge tone="brand">works in Docker / headless</Badge>}
+              />
 
               <details className="mt-2 text-xs text-gray-500">
                 <summary className="cursor-pointer font-medium text-gray-600 hover:text-gray-800">
@@ -687,8 +707,8 @@ sf org display --target-org myorg --verbose --json
                   {authConnecting ? "Connecting…" : "Connect with auth URL"}
                 </Button>
                 <span className="text-xs text-gray-400">
-                  Stored securely server-side; the org then appears in the
-                  dropdown above.
+                  Stored securely server-side; the org then appears under the
+                  Retrieve tab.
                 </span>
               </div>
 
@@ -709,6 +729,7 @@ sf org display --target-org myorg --verbose --json
                 />
               )}
             </div>
+            )}
           </div>
         </div>
       </Card>

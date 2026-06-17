@@ -16,6 +16,7 @@ import {
   Button,
   Card,
   EmptyState,
+  SectionHeading,
   StatTile,
   TechnicalDetail,
 } from "@/components/ui";
@@ -80,9 +81,13 @@ export default function CanonicalJson() {
         <StatTile code="CONCEPTS" value={new Set(entities.map((e) => e.concept.id)).size} label="ec: concepts" icon={Share2} />
       </div>
 
-      <Card accent className="mt-4 overflow-hidden p-0">
-        <div className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-800">
-          Canonical entities
+      <Card accent className="mt-5 overflow-hidden p-0">
+        <div className="border-b border-gray-100 px-4 py-3">
+          <SectionHeading
+            className="mb-0"
+            title="Canonical entities"
+            tip="Each Salesforce object normalized into a vendor-neutral entity, tagged with its shared ec: concept."
+          />
         </div>
         <div className="divide-y divide-gray-50">
           {entities.map((e) => (
@@ -98,7 +103,7 @@ export default function CanonicalJson() {
         </div>
       </Card>
 
-      <TechnicalDetail label="raw canonical_metadata.json" className="mt-4">
+      <TechnicalDetail label="raw canonical_metadata.json" className="mt-5">
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all text-[11px] leading-relaxed">
           {JSON.stringify(model, null, 2)}
         </pre>
@@ -108,11 +113,11 @@ export default function CanonicalJson() {
 }
 
 const TYPE_TONE: Record<string, string> = {
-  reference: "bg-violet-50 text-violet-700",
-  enum: "bg-amber-50 text-amber-700",
-  formula: "bg-sky-50 text-sky-700",
-  id: "bg-gray-100 text-gray-600",
-  unknown: "bg-error-50 text-error-700",
+  reference: "bg-violet-50 text-violet-700 ring-violet-200",
+  enum: "bg-amber-50 text-amber-700 ring-amber-200",
+  formula: "bg-sky-50 text-sky-700 ring-sky-200",
+  id: "bg-gray-50 text-gray-700 ring-gray-200",
+  unknown: "bg-error-50 text-error-700 ring-error-200",
 };
 
 function EntityRow({
@@ -148,7 +153,7 @@ function EntityRow({
           <div className="overflow-x-auto rounded-lg border border-gray-100 bg-white">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
                   <th className="px-3 py-2">Field</th>
                   <th className="px-3 py-2">Type</th>
                   <th className="px-3 py-2">Source type</th>
@@ -158,13 +163,16 @@ function EntityRow({
               </thead>
               <tbody>
                 {entity.fields.map((f) => (
-                  <tr key={f.name} className="border-b border-gray-50 last:border-0">
+                  <tr
+                    key={f.name}
+                    className="border-b border-gray-50 transition-colors last:border-0 hover:bg-gray-50/60"
+                  >
                     <td className="px-3 py-1.5 font-mono text-gray-800">{f.name}</td>
                     <td className="px-3 py-1.5">
                       <span
                         className={cn(
-                          "rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold",
-                          TYPE_TONE[f.type] ?? "bg-gray-100 text-gray-600"
+                          "rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ring-1 ring-inset",
+                          TYPE_TONE[f.type] ?? "bg-gray-50 text-gray-700 ring-gray-200"
                         )}
                       >
                         {f.type}

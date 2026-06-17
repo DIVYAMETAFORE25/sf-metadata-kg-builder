@@ -11,7 +11,13 @@ import {
   Link2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, EmptyState } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  SegmentedControl,
+} from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, formatNumber } from "@/lib/utils";
 import type { ParsedMetadata } from "@/lib/parser";
@@ -99,37 +105,20 @@ export default function MetadataParser() {
       />
 
       {/* Tabs */}
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => {
-              setTab(t.id);
-              setQuery("");
-            }}
-            className={
-              "flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors " +
-              (tab === t.id
-                ? "bg-brand-600 text-white"
-                : "bg-white text-gray-600 ring-1 ring-inset ring-gray-200 hover:bg-gray-50")
-            }
-          >
-            {t.label}
-            <span
-              className={
-                "rounded-full px-1.5 text-xs " +
-                (tab === t.id
-                  ? "bg-white/20 text-white"
-                  : "bg-gray-100 text-gray-500")
-              }
-            >
-              {formatNumber(t.count)}
-            </span>
-          </button>
-        ))}
-      </div>
+      <SegmentedControl<TabId>
+        className="mt-5 flex-wrap"
+        options={tabs.map((t) => ({
+          value: t.id,
+          label: `${t.label} · ${formatNumber(t.count)}`,
+        }))}
+        value={tab}
+        onChange={(id) => {
+          setTab(id);
+          setQuery("");
+        }}
+      />
 
-      <Card className="overflow-hidden">
+      <Card className="mt-5 overflow-hidden p-0">
         <div className="flex items-center gap-2 border-b border-gray-200 px-4 py-3">
           <Search size={16} className="text-gray-400" />
           <input
@@ -157,7 +146,7 @@ function filterRows<T>(rows: T[], query: string, fields: (r: T) => string[]): T[
 
 function Th({ children }: { children: React.ReactNode }) {
   return (
-    <th className="whitespace-nowrap px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+    <th className="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
       {children}
     </th>
   );
@@ -165,7 +154,7 @@ function Th({ children }: { children: React.ReactNode }) {
 
 function Td({ children }: { children: React.ReactNode }) {
   return (
-    <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
+    <td className="whitespace-nowrap px-4 py-2.5 text-sm text-gray-700">
       {children}
     </td>
   );
@@ -231,7 +220,7 @@ function TabTable({
         }
       >
         {rows.map((o) => (
-          <tr key={o.id} className="hover:bg-gray-50">
+          <tr key={o.id} className="hover:bg-gray-50/60 transition-colors">
             <Td><Mono>{o.apiName}</Mono></Td>
             <Td>{o.label ?? "—"}</Td>
             <Td>
@@ -268,7 +257,7 @@ function TabTable({
         }
       >
         {rows.map((f) => (
-          <tr key={f.id} className="hover:bg-gray-50">
+          <tr key={f.id} className="hover:bg-gray-50/60 transition-colors">
             <Td><Mono>{f.objectApiName}</Mono></Td>
             <Td>
               <Mono>{f.apiName}</Mono>
@@ -320,7 +309,7 @@ function TabTable({
         }
       >
         {rows.map((r) => (
-          <tr key={r.id} className="hover:bg-gray-50">
+          <tr key={r.id} className="hover:bg-gray-50/60 transition-colors">
             <Td><Mono>{r.objectApiName}</Mono></Td>
             <Td><Mono>{r.apiName}</Mono></Td>
             <Td>{r.label ?? "—"}</Td>
@@ -351,7 +340,7 @@ function TabTable({
         }
       >
         {rows.map((f) => (
-          <tr key={f.id} className="hover:bg-gray-50">
+          <tr key={f.id} className="hover:bg-gray-50/60 transition-colors">
             <Td>
               <Mono>{f.apiName}</Mono>
               {f.label && (
@@ -396,7 +385,7 @@ function TabTable({
         }
       >
         {rows.map((c) => (
-          <tr key={c.id} className="hover:bg-gray-50">
+          <tr key={c.id} className="hover:bg-gray-50/60 transition-colors">
             <Td><Mono>{c.apiName}</Mono></Td>
             <Td>
               <Badge tone="brand">{c.logicCategory}</Badge>
@@ -444,7 +433,7 @@ function TabTable({
         }
       >
         {rows.map((p) => (
-          <tr key={p.id} className="hover:bg-gray-50">
+          <tr key={p.id} className="hover:bg-gray-50/60 transition-colors">
             <Td><Mono>{p.apiName}</Mono></Td>
             <Td>{p.label ?? "—"}</Td>
             <Td>{formatNumber(p.objectPermissions.length)}</Td>
@@ -472,7 +461,7 @@ function TabTable({
         }
       >
         {rows.map((p) => (
-          <tr key={p.id} className="hover:bg-gray-50">
+          <tr key={p.id} className="hover:bg-gray-50/60 transition-colors">
             <Td><Mono>{p.apiName}</Mono></Td>
             <Td>{p.custom ? yes : no}</Td>
             <Td>{formatNumber(p.objectPermissions.length)}</Td>
@@ -503,7 +492,7 @@ function TabTable({
       }
     >
       {rows.map((w, i) => (
-        <tr key={i} className="hover:bg-gray-50">
+        <tr key={i} className="hover:bg-gray-50/60 transition-colors">
           <Td>
             <Badge
               tone={
