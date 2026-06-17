@@ -25,6 +25,13 @@ services:
       - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-opus-4-8}
       # Evidence key that signs the Migration Completeness Certificate.
       - PHOENIX_CERT_KEY=${PHOENIX_CERT_KEY:-phoenix-dev-cert-key-change-me}
+      # SMTP transport for the Workflows email.send step (real email sending).
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
       - PORT=8787
     expose:
       - "8787"

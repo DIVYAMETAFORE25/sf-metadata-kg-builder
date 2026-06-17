@@ -1,0 +1,53 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ec: <https://metafore.ai/ec#> .
+@prefix : <https://metafore.ai/shapes#> .
+
+# Blocking Shape 2 — every certified field is typed and traceable to its parent.
+:FieldShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Field ;
+
+  sh:property [
+    sh:path ec:id ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every field must have exactly one stable Phoenix ID." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:nativeName ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every field must have a Salesforce native field name." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:belongsTo ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:class ec:Entity ;
+    sh:severity sh:Violation ;
+    sh:message "Every field must belong to a valid entity." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:dataType ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "string" "number" "boolean" "date" "datetime" "enum" "reference" "currency" "percent" "textarea" "email" "phone" "url" ) ;
+    sh:severity sh:Violation ;
+    sh:message "Every field must have a normalized canonical data type." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:sourceArtifact ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified field must trace back to a Salesforce artifact." ;
+  ] .

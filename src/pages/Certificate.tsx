@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { buildKnowledgeGraph } from "@/lib/graph";
 import { mapObjectsToConcepts } from "@/lib/concept-mapping";
 import { runVerification } from "@/lib/verification";
+import { toPhoenixGraph } from "@/lib/shacl";
 import {
   buildLedger,
   issueCertificate,
@@ -60,7 +61,8 @@ export default function CertificatePage() {
     });
     const mapping = mapObjectsToConcepts(metadata);
     const rep = runVerification(graph, mapping);
-    return { report: rep, ledgerInput: { graph } };
+    const phoenixGraph = toPhoenixGraph(graph, mapping);
+    return { report: rep, ledgerInput: { graph, phoenixGraph } };
   }, [metadata]);
 
   const [cert, setCert] = useState<Cert | null>(null);
@@ -87,6 +89,9 @@ export default function CertificatePage() {
       method: bundleName?.startsWith("org:") ? "live org" : "uploaded bundle",
       compliant: true,
     });
+    // Attach the Phoenix graph so the server re-runs SHACL at issuance time and
+    // binds the fresh conformance hash into the certificate signature.
+    ledger.phoenixGraph = ledgerInput.phoenixGraph;
     issueCertificate(ledger)
       .then((c) => !cancelled && setCert(c))
       .catch((e) => !cancelled && setIssueError((e as Error).message))
@@ -187,7 +192,9 @@ export default function CertificatePage() {
           key: "compliant",
           label: "Compliant",
           ok: cert.compliant,
-          blurb: "Passed verification; full provenance.",
+          blurb: cert.shacl
+            ? "Passed verification + SHACL conformance."
+            : "Passed verification; full provenance.",
         },
       ]
     : [];
@@ -266,13 +273,7 @@ export default function CertificatePage() {
             <Card className="no-print mt-4 p-4">
               {open === "complete" && <DimensionTable cert={cert} />}
               {open === "faithful" && <ChecksumList cert={cert} />}
-              {open === "compliant" && (
-                <p className="text-sm text-gray-600">
-                  The graph passed all {report.stats.blockingTotal} blocking
-                  verification checks and every node carries provenance, so the
-                  migration is compliant with the structural rules.
-                </p>
-              )}
+              {open === "compliant" && <ComplianceDetail cert={cert} report={report} />}
             </Card>
           )}
 
@@ -350,6 +351,16 @@ export default function CertificatePage() {
                   <Field label="Evidence key" mono value={cert.keyId} />
                   <Field label="Graph fingerprint" mono value={`${cert.graphSha.slice(0, 24)}…`} />
                   <Field label="Ledger hash" mono value={`${cert.ledgerHash.slice(0, 24)}…`} />
+                  {cert.shacl && (
+                    <>
+                      <Field label="SHACL suite" value={cert.shacl.shapeSuiteVersion} />
+                      <Field
+                        label="SHACL report"
+                        mono
+                        value={`${cert.shacl.validationReportHash.replace(/^sha256:/, "").slice(0, 20)}…`}
+                      />
+                    </>
+                  )}
                 </div>
 
                 <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-snug text-gray-400">
@@ -426,6 +437,54 @@ function Field({
       <span className={cn("text-right font-medium text-gray-800", mono && "font-mono")}>
         {value}
       </span>
+    </div>
+  );
+}
+
+function ComplianceDetail({
+  cert,
+  report,
+}: {
+  cert: Cert;
+  report: { stats: { blockingTotal: number } };
+}) {
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-gray-600">
+        The graph passed all {report.stats.blockingTotal} blocking verification
+        checks and every node carries provenance, so the migration is compliant
+        with the structural rules.
+      </p>
+      {cert.shacl ? (
+        <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
+          <h4 className="flex items-center gap-1 text-sm font-semibold text-gray-900">
+            SHACL conformance
+            <InfoTip text="A formal SHACL shape suite is run server-side over the final graph (serialized to RDF). Its normalized report is hashed and bound into the certificate signature, so any tampering is detectable." />
+          </h4>
+          <div className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs sm:grid-cols-2">
+            <Field
+              label="Result"
+              value={cert.shacl.conforms ? "Conforms ✓" : "Failed"}
+            />
+            <Field label="Shape suite" value={cert.shacl.shapeSuiteVersion} />
+            <Field
+              label="Blocking violations"
+              value={String(cert.shacl.blockingViolationCount)}
+            />
+            <Field
+              label="Advisory warnings"
+              value={String(cert.shacl.advisoryWarningCount)}
+            />
+          </div>
+          <p className="mt-2 break-all font-mono text-[11px] text-gray-400">
+            {cert.shacl.validationReportHash}
+          </p>
+        </div>
+      ) : (
+        <p className="text-xs text-gray-400">
+          SHACL evidence not attached to this certificate.
+        </p>
+      )}
     </div>
   );
 }

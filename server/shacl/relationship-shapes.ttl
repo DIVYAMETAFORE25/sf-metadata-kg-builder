@@ -1,0 +1,65 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ec: <https://metafore.ai/ec#> .
+@prefix : <https://metafore.ai/shapes#> .
+
+# Blocking Shape 3 — every relationship connects real entities and declares its source.
+:RelationshipShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Relationship ;
+
+  sh:property [
+    sh:path ec:id ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every relationship must have exactly one stable Phoenix ID." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:from ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:class ec:Entity ;
+    sh:severity sh:Violation ;
+    sh:message "Every relationship must have a valid source entity." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:to ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:class ec:Entity ;
+    sh:severity sh:Violation ;
+    sh:message "Every relationship must have a valid target entity." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:relationshipType ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every relationship must declare its relationship type." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:relationshipSource ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "direct" "inferred" "ai" "human-confirmed" ) ;
+    sh:severity sh:Violation ;
+    sh:message "Every relationship must declare whether it is direct, inferred, AI-suggested, or human-confirmed." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:confidence ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 0.0 ;
+    sh:maxInclusive 1.0 ;
+    sh:severity sh:Violation ;
+    sh:message "Every relationship must have a confidence score between 0.0 and 1.0." ;
+  ] .

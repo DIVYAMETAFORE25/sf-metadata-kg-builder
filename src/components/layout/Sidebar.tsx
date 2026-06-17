@@ -107,6 +107,13 @@ export default function Sidebar() {
 
         <div className="px-3 pb-1 pt-4">
           <span className="eyebrow text-[9px] font-semibold text-gray-400">
+            Automation
+          </span>
+        </div>
+        <NavItem to="/workflows" icon={Workflow} label="Workflows" />
+
+        <div className="px-3 pb-1 pt-4">
+          <span className="eyebrow text-[9px] font-semibold text-gray-400">
             Reference
           </span>
         </div>

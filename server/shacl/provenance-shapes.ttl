@@ -1,0 +1,80 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ec: <https://metafore.ai/ec#> .
+@prefix : <https://metafore.ai/shapes#> .
+
+# Blocking Shape 4 — every certified node declares its native source kind,
+# provenance status, and confidence. Split per class so engines that don't
+# support comma-separated multi-target classes still validate correctly.
+
+:EntityProvenanceShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Entity ;
+  sh:property [
+    sh:path ec:nativeKind ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must declare its native source kind." ;
+  ] ;
+  sh:property [
+    sh:path ec:provenanceStatus ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "DirectlyFromSalesforce" "Inferred" "AISuggested" "HumanConfirmed" ) ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must declare its provenance status." ;
+  ] ;
+  sh:property [
+    sh:path ec:confidence ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 0.0 ;
+    sh:maxInclusive 1.0 ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must have a confidence score between 0.0 and 1.0." ;
+  ] .
+
+:FieldProvenanceShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Field ;
+  sh:property [
+    sh:path ec:nativeKind ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must declare its native source kind." ;
+  ] ;
+  sh:property [
+    sh:path ec:provenanceStatus ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "DirectlyFromSalesforce" "Inferred" "AISuggested" "HumanConfirmed" ) ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must declare its provenance status." ;
+  ] ;
+  sh:property [
+    sh:path ec:confidence ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 0.0 ;
+    sh:maxInclusive 1.0 ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must have a confidence score between 0.0 and 1.0." ;
+  ] .
+
+:RelationshipProvenanceShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Relationship ;
+  sh:property [
+    sh:path ec:provenanceStatus ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "DirectlyFromSalesforce" "Inferred" "AISuggested" "HumanConfirmed" ) ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must declare its provenance status." ;
+  ] .

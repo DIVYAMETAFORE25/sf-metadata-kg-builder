@@ -39,9 +39,27 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
-/** The exact string the signature covers (verdict-bound). */
-function signingInput(certificateId, ledgerHash, graphSha, verdict) {
-  return [certificateId, ledgerHash, graphSha, verdict ? "1" : "0"].join("|");
+/** The exact string the signature covers (verdict-bound + SHACL-bound). */
+function signingInput(certificateId, ledgerHash, graphSha, verdict, shaclHash) {
+  return [
+    certificateId,
+    ledgerHash,
+    graphSha,
+    verdict ? "1" : "0",
+    shaclHash || "none",
+  ].join("|");
+}
+
+/** Normalize the SHACL evidence the browser computed/validated, if present. */
+function normalizeShaclEvidence(shacl) {
+  if (!shacl || typeof shacl !== "object") return null;
+  return {
+    shapeSuiteVersion: String(shacl.shapeSuiteVersion || "phoenix-shacl-v1"),
+    conforms: Boolean(shacl.conforms),
+    validationReportHash: String(shacl.validationReportHash || ""),
+    blockingViolationCount: Number(shacl.blockingViolationCount || 0),
+    advisoryWarningCount: Number(shacl.advisoryWarningCount || 0),
+  };
 }
 
 /** Hash + sign a reconciliation ledger into a certificate. */
@@ -53,7 +71,19 @@ export function issueCertificate(ledger) {
   const vendor = String(ledger.vendor || "Salesforce");
   const complete = Boolean(ledger.complete);
   const faithful = Boolean(ledger.faithful);
-  const compliant = Boolean(ledger.compliant);
+
+  // SHACL is the structural backbone of the "Compliant" claim: the certificate
+  // may not be signed compliant unless the graph conforms to the shape suite.
+  const shacl = normalizeShaclEvidence(ledger.shacl);
+  if (shacl && !shacl.conforms) {
+    const err = new Error(
+      "SHACL validation failed — the graph has blocking structural violations and cannot be certified."
+    );
+    err.code = "CERTIFICATE_BLOCKED";
+    throw err;
+  }
+
+  const compliant = Boolean(ledger.compliant) && (!shacl || shacl.conforms);
   const verdict = complete && faithful && compliant;
 
   // Per-entity field-set checksums (order-independent: the set is pre-sorted).
@@ -76,11 +106,12 @@ export function issueCertificate(ledger) {
     })
   );
   const graphSha = sha256(String(ledger.graphFingerprintInput || ""));
+  const shaclHash = shacl ? shacl.validationReportHash : null;
   const certificateId = sha256(
     `${tenant}|${vendor}|${ledgerHash}|${graphSha}`
   ).slice(0, 24);
   const signature = hmac(
-    signingInput(certificateId, ledgerHash, graphSha, verdict)
+    signingInput(certificateId, ledgerHash, graphSha, verdict, shaclHash)
   );
 
   return {
@@ -92,6 +123,7 @@ export function issueCertificate(ledger) {
     compliant,
     dimensions: ledger.dimensions,
     entityChecksums,
+    shacl,
     certificateId,
     ledgerHash,
     graphSha,
@@ -115,8 +147,12 @@ export function verifyCertificate(cert) {
   }
   const verdict =
     Boolean(cert.complete) && Boolean(cert.faithful) && Boolean(cert.compliant);
+  const shaclHash =
+    cert.shacl && cert.shacl.validationReportHash
+      ? cert.shacl.validationReportHash
+      : null;
   const expected = hmac(
-    signingInput(cert.certificateId, cert.ledgerHash, cert.graphSha, verdict)
+    signingInput(cert.certificateId, cert.ledgerHash, cert.graphSha, verdict, shaclHash)
   );
   const a = Buffer.from(expected);
   const b = Buffer.from(String(cert.signature));

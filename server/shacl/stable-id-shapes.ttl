@@ -1,0 +1,49 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ec: <https://metafore.ai/ec#> .
+@prefix : <https://metafore.ai/shapes#> .
+
+# Blocking Shape 6 — every certified node has a non-empty, safe-character stable ID.
+# Split per class so engines without multi-target support still validate.
+
+:EntityStableIdShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Entity ;
+  sh:property [
+    sh:path ec:id ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:minLength 1 ;
+    sh:pattern "^[A-Za-z0-9_:\\-.]+$" ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must have a non-empty stable ID using safe characters." ;
+  ] .
+
+:FieldStableIdShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Field ;
+  sh:property [
+    sh:path ec:id ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:minLength 1 ;
+    sh:pattern "^[A-Za-z0-9_:\\-.]+$" ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must have a non-empty stable ID using safe characters." ;
+  ] .
+
+:RelationshipStableIdShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Relationship ;
+  sh:property [
+    sh:path ec:id ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:minLength 1 ;
+    sh:pattern "^[A-Za-z0-9_:\\-.]+$" ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified node must have a non-empty stable ID using safe characters." ;
+  ] .
