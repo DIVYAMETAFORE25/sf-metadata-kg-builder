@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, EmptyState, StatTile, InfoTip } from "@/components/ui";
-import PhaseStrip from "@/components/PhaseStrip";
+import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, cn } from "@/lib/utils";
 import { buildKnowledgeGraph } from "@/lib/graph";
@@ -83,7 +83,7 @@ export default function Verification() {
       />
 
       <div className="mb-5">
-        <PhaseStrip currentId="validation" />
+        <RunStrip />
       </div>
 
       {/* Verdict banner */}

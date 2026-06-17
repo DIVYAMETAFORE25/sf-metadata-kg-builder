@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, ProgressBar, StatTile } from "@/components/ui";
-import PhaseStrip from "@/components/PhaseStrip";
+import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { PIPELINE_STAGES } from "@/lib/pipeline";
 import { buildKnowledgeGraph } from "@/lib/graph";
@@ -88,7 +88,7 @@ export default function Overview() {
             Salesforce → ec: concept model → verified → signed certificate
           </span>
         </div>
-        <PhaseStrip />
+        <RunStrip />
       </Card>
 
       {/* KPI tiles */}

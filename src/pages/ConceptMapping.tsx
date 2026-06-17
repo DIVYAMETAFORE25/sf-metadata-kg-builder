@@ -20,7 +20,7 @@ import {
   StatTile,
   InfoTip,
 } from "@/components/ui";
-import PhaseStrip from "@/components/PhaseStrip";
+import RunStrip from "@/components/RunStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { cn } from "@/lib/utils";
 import {
@@ -95,7 +95,7 @@ export default function ConceptMapping() {
       />
 
       <div className="mb-5">
-        <PhaseStrip currentId="classification" />
+        <RunStrip />
       </div>
 
       {/* Summary tiles */}
