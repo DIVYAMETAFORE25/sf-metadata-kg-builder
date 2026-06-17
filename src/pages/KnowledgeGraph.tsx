@@ -13,6 +13,8 @@ import {
   Brain,
   Info,
   Share2,
+  Database,
+  CheckCircle,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import {
@@ -46,6 +48,11 @@ import {
 } from "@/lib/graph";
 import { buildGraphWithOntologyBlueprint } from "@/lib/ontology-import";
 import { enrichGraph, getLlmStatus, type LlmStatus } from "@/lib/llm/client";
+import {
+  getFalkorDBStatus,
+  pushGraphToFalkorDB,
+  type GraphBackend,
+} from "@/lib/falkordb/client";
 
 const FILTER_OPTIONS: { id: NodeTypeId; key: keyof BuildGraphOptions }[] = [
   { id: "Field", key: "includeFields" },
@@ -73,6 +80,15 @@ export default function KnowledgeGraph() {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  // Graph-store persistence state (FalkorDB or Memgraph).
+  const [graphBackend, setGraphBackend] = useState<GraphBackend>("falkordb");
+  const [falkorConfigured, setFalkorConfigured] = useState(false);
+  const [falkorStatusLoaded, setFalkorStatusLoaded] = useState(false);
+  const [pushing, setPushing] = useState(false);
+  const [pushSuccess, setPushSuccess] = useState<string | null>(null);
+  const [pushError, setPushError] = useState<string | null>(null);
+  const [savedGraphName, setSavedGraphName] = useState<string | null>(null);
+
   // LLM enrichment state.
   const [llmStatus, setLlmStatus] = useState<LlmStatus | null>(null);
   const [llmRelationships, setLlmRelationships] = useState<LlmRelationship[]>([]);
@@ -84,6 +100,17 @@ export default function KnowledgeGraph() {
   useEffect(() => {
     getLlmStatus().then(setLlmStatus);
   }, []);
+
+  // Re-check graph-store status whenever the chosen backend changes.
+  useEffect(() => {
+    setFalkorStatusLoaded(false);
+    getFalkorDBStatus(graphBackend)
+      .then((s) => {
+        setFalkorConfigured(s.configured);
+      })
+      .catch(() => setFalkorConfigured(false))
+      .finally(() => setFalkorStatusLoaded(true));
+  }, [graphBackend]);
 
   // Rule-built base graph. The graph is always built FROM the metadata. When a
   // custom ontology is uploaded it is used only as a *blueprint*: metadata
@@ -196,6 +223,34 @@ export default function KnowledgeGraph() {
     setEnrichError(null);
   };
 
+  const backendLabel = graphBackend === "memgraph" ? "Memgraph" : "FalkorDB";
+
+  const saveToFalkorDB = async () => {
+    if (!graph) return;
+    const defaultName = (bundleName ?? "sfdc-org")
+      .replace(/[^a-zA-Z0-9_-]/g, "-")
+      .toLowerCase();
+    const name = window.prompt(
+      `Graph name in ${backendLabel} (letters, numbers, hyphens):`,
+      defaultName
+    );
+    if (!name?.trim()) return;
+    setPushing(true);
+    setPushSuccess(null);
+    setPushError(null);
+    try {
+      const result = await pushGraphToFalkorDB(name.trim(), graph, graphBackend);
+      setSavedGraphName(result.graphName);
+      setPushSuccess(
+        `Saved "${result.graphName}" to ${backendLabel} — ${result.nodeCount} nodes, ${result.edgeCount} edges.`
+      );
+    } catch (e) {
+      setPushError((e as Error).message);
+    } finally {
+      setPushing(false);
+    }
+  };
+
   const configured = llmStatus?.llmConfigured ?? false;
   const enriched = graph.stats.enriched;
   const aiLinks = graph.stats.llmEdgeCount + graph.stats.hybridEdgeCount;
@@ -217,6 +272,38 @@ export default function KnowledgeGraph() {
             <Badge tone={enriched ? "success" : "brand"}>
               <Sparkles size={12} /> Builder v{graph.stats.builderVersion}
             </Badge>
+            <div className="inline-flex items-center overflow-hidden rounded-lg border border-gray-300 bg-white">
+              <select
+                value={graphBackend}
+                onChange={(e) => setGraphBackend(e.target.value as GraphBackend)}
+                title="Choose the graph database backend"
+                className="border-0 bg-transparent py-2 pl-3 pr-1 text-sm font-semibold text-gray-700 outline-none focus:ring-0"
+              >
+                <option value="falkordb">FalkorDB</option>
+                <option value="memgraph">Memgraph</option>
+              </select>
+              <button
+                type="button"
+                onClick={saveToFalkorDB}
+                disabled={!falkorConfigured || pushing}
+                title={
+                  falkorConfigured
+                    ? `Persist this graph to ${backendLabel} for Cypher querying`
+                    : `Set ${graphBackend === "memgraph" ? "MEMGRAPH_HOST" : "FALKORDB_HOST"} in .env and restart to enable`
+                }
+                className="flex items-center gap-1.5 border-l border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {pushing ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" /> Saving…
+                  </>
+                ) : (
+                  <>
+                    <Database size={14} /> Save to Graph DB
+                  </>
+                )}
+              </button>
+            </div>
             <Button
               variant="secondary"
               icon={Share2}
@@ -334,6 +421,102 @@ export default function KnowledgeGraph() {
           >
             Clear AI links
           </button>
+        </div>
+      )}
+
+      {/* Graph store: not configured notice */}
+      {falkorStatusLoaded && !falkorConfigured && (
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+          <Database size={18} className="mt-0.5 shrink-0 text-gray-400" />
+          <div className="flex-1">
+            <p className="font-semibold text-gray-700">
+              {backendLabel} not configured — "Save to Graph DB" is disabled.
+            </p>
+            <p className="mt-0.5">
+              Add{" "}
+              <code className="rounded bg-gray-200 px-1 py-0.5 font-mono text-xs">
+                {graphBackend === "memgraph" ? "MEMGRAPH_HOST=localhost" : "FALKORDB_HOST=localhost"}
+              </code>{" "}
+              to your{" "}
+              <code className="rounded bg-gray-200 px-1 py-0.5 font-mono text-xs">.env</code>{" "}
+              file and restart the API server. {backendLabel} must be running on port{" "}
+              <code className="rounded bg-gray-200 px-1 py-0.5 font-mono text-xs">
+                {graphBackend === "memgraph" ? "7687" : "6379"}
+              </code>
+              .
+            </p>
+            <p className="mt-1 text-xs text-gray-400">
+              Quick start:{" "}
+              <code className="font-mono">
+                {graphBackend === "memgraph"
+                  ? "docker run -p 7687:7687 memgraph/memgraph-mage"
+                  : "docker run -p 6379:6379 -p 3000:3000 falkordb/falkordb"}
+              </code>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Graph store: push success */}
+      {pushSuccess && (
+        <div className="mb-4 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 font-semibold">
+              <CheckCircle size={16} /> {pushSuccess}
+            </span>
+            <div className="flex items-center gap-2">
+              <a
+                href={graphBackend === "memgraph" ? "http://localhost:3001" : "http://localhost:3000"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-success-300 bg-white/70 px-2.5 py-1 text-xs font-semibold text-success-700 hover:bg-white"
+              >
+                {graphBackend === "memgraph" ? "Memgraph Lab" : "FalkorDB Browser"}
+              </a>
+              <button
+                onClick={() => navigate("/falkordb")}
+                className="text-xs font-semibold text-success-700 underline-offset-2 hover:underline"
+              >
+                Query in app →
+              </button>
+            </div>
+          </div>
+          {savedGraphName && (
+            <p className="mt-1.5 text-xs text-success-600">
+              {graphBackend === "memgraph" ? (
+                <>
+                  Open <strong>Memgraph Lab</strong> (localhost:3001), then run:{" "}
+                </>
+              ) : (
+                <>
+                  Connect to <strong>localhost:6379</strong> in FalkorDB Browser, then run:{" "}
+                </>
+              )}
+              <code className="rounded bg-success-100 px-1 font-mono">
+                {graphBackend === "memgraph"
+                  ? `MATCH (n {_graph: '${savedGraphName}'}) RETURN n LIMIT 50`
+                  : "MATCH (n) RETURN n LIMIT 50"}
+              </code>
+              {graphBackend !== "memgraph" && (
+                <>
+                  {" "}
+                  on graph{" "}
+                  <code className="rounded bg-success-100 px-1 font-mono">{savedGraphName}</code>
+                </>
+              )}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Graph store: push error */}
+      {pushError && (
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">{backendLabel} push failed</p>
+            <p className="mt-0.5 text-error-600">{pushError}</p>
+          </div>
         </div>
       )}
 

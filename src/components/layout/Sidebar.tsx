@@ -8,6 +8,7 @@ import {
   BookOpen,
   Settings,
   Plus,
+  Database,
   type LucideIcon,
 } from "lucide-react";
 import { RUN_PHASES } from "@/lib/run/phases";
@@ -116,6 +117,7 @@ export default function Sidebar() {
           </span>
         </div>
         <NavItem to="/ontology" icon={Share2} label="Graph Ontology" />
+        <NavItem to="/falkordb" icon={Database} label="Graph Database" />
       </nav>
 
       <div className="space-y-1 border-t border-gray-200 px-3 py-3">
