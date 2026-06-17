@@ -1,0 +1,24 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ec: <https://metafore.ai/ec#> .
+@prefix : <https://metafore.ai/shapes#> .
+
+# Blocking Shape 5 — every entity is concept-mapped and declares how it was mapped.
+:ConceptMappingShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Entity ;
+
+  sh:property [
+    sh:path ec:concept ;
+    sh:minCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "Every entity must be mapped to an ec: concept before certification." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:mappedBy ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "rule" "human" "ai" "inferred" ) ;
+    sh:severity sh:Violation ;
+    sh:message "Every entity concept mapping must declare how it was mapped." ;
+  ] .

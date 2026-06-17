@@ -16,6 +16,8 @@
  * the certificate is re-verifiable offline by anyone holding the evidence key.
  */
 
+import type { PhoenixKnowledgeGraph } from "@/lib/shacl";
+
 export interface DimensionResult {
   /** "Entities" | "Fields" | "Relationships". */
   name: string;
@@ -29,6 +31,15 @@ export interface DimensionResult {
   complete: boolean;
   /** Up to a few examples of source items missing from the graph. */
   droppedSamples: string[];
+}
+
+/** SHACL conformance evidence bound into the signed certificate. */
+export interface ShaclEvidence {
+  shapeSuiteVersion: string;
+  conforms: boolean;
+  validationReportHash: string;
+  blockingViolationCount: number;
+  advisoryWarningCount: number;
 }
 
 /** Built in the browser, sent to the server to be hashed + signed. */
@@ -45,6 +56,12 @@ export interface ReconciliationLedger {
   complete: boolean;
   faithful: boolean;
   compliant: boolean;
+  /**
+   * The serialized Phoenix graph. When present, the server RE-RUNS SHACL at
+   * issuance time (no stale results) and binds the fresh evidence hash into the
+   * signature. Stripped from the response.
+   */
+  phoenixGraph?: PhoenixKnowledgeGraph;
 }
 
 /** The signed certificate returned by the server. */
@@ -58,6 +75,8 @@ export interface Certificate {
   dimensions: DimensionResult[];
   /** SHA-256 of each entity's field-name set (server-computed). */
   entityChecksums: Record<string, string>;
+  /** SHACL conformance evidence (present once SHACL is bound to the cert). */
+  shacl?: ShaclEvidence | null;
   /** sha256(tenant|vendor|ledgerHash|graphSha)[:24]. */
   certificateId: string;
   ledgerHash: string;

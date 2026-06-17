@@ -7,6 +7,7 @@ import { enrichWithLlm } from "./llm.js";
 import { enrichWithClaude } from "./claude.js";
 import { listOrgs, retrieveOrg, loginOrg, loginWithAuthUrl } from "./retrieve.js";
 import { issueCertificate, verifyCertificate } from "./certificate.js";
+import { validateKnowledgeGraphWithShacl } from "./shacl.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -162,14 +163,50 @@ app.post("/api/retrieve", async (req, res) => {
   }
 });
 
+// --- SHACL Certification (deterministic structural validation) --------------
+
+// Validate a serialized Phoenix knowledge graph against the SHACL shape suite.
+// Returns a binary verdict plus blocking failures and advisories.
+app.post("/api/verify/shacl", async (req, res) => {
+  try {
+    const kg = (req.body ?? {}).knowledgeGraph ?? req.body ?? {};
+    const result = await validateKnowledgeGraphWithShacl(kg);
+    res.json({
+      conforms: result.summary.conforms,
+      verdict: result.summary.conforms ? "Verified" : "Held",
+      summary: result.summary,
+      blockingFailures: result.blockingFailures,
+      advisories: result.advisories,
+      info: result.info,
+    });
+  } catch (err) {
+    console.warn(`[metafore-api] SHACL validation failed: ${err.message}`);
+    res.status(400).json({ error: "SHACL_VALIDATION_FAILED", message: err.message });
+  }
+});
+
 // --- Migration Completeness Certificate (server-side HMAC signing) ----------
 
-// Hash + sign a reconciliation ledger into a signed certificate.
-app.post("/api/certificate/issue", (req, res) => {
+// Hash + sign a reconciliation ledger into a signed certificate. When a Phoenix
+// graph is provided, SHACL is RE-RUN here at issuance time (no stale results),
+// and its fresh evidence is bound into the signature. The graph must conform or
+// issuance is blocked.
+app.post("/api/certificate/issue", async (req, res) => {
   try {
-    res.json(issueCertificate(req.body ?? {}));
+    const ledger = { ...(req.body ?? {}) };
+    if (ledger.phoenixGraph) {
+      const result = await validateKnowledgeGraphWithShacl(ledger.phoenixGraph);
+      ledger.shacl = result.summary;
+      delete ledger.phoenixGraph;
+    }
+    res.json(issueCertificate(ledger));
   } catch (err) {
     console.warn(`[metafore-api] certificate issue failed: ${err.message}`);
+    if (err.code === "CERTIFICATE_BLOCKED") {
+      return res
+        .status(409)
+        .json({ error: "CERTIFICATE_BLOCKED", message: err.message });
+    }
     res.status(400).json({ error: "CERT_ISSUE_FAILED", message: err.message });
   }
 });

@@ -10,8 +10,11 @@
     "dev": "node --watch index.js"
   },
   "dependencies": {
+    "@rdfjs/parser-n3": "^2.0.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.21.1"
+    "express": "^4.21.1",
+    "rdf-ext": "^2.5.2",
+    "rdf-validate-shacl": "^0.5.6"
   }
 }

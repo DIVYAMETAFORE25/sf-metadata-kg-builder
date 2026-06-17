@@ -1,0 +1,18 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ec: <https://metafore.ai/ec#> .
+@prefix : <https://metafore.ai/shapes#> .
+
+# Advisory Shape — relationships below the recommended confidence threshold.
+# sh:Warning never blocks certification; it is surfaced for human review.
+:LowConfidenceRelationshipShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Relationship ;
+
+  sh:property [
+    sh:path ec:confidence ;
+    sh:minInclusive 0.75 ;
+    sh:datatype xsd:decimal ;
+    sh:severity sh:Warning ;
+    sh:message "Relationship confidence is below the recommended advisory threshold (0.75)." ;
+  ] .

@@ -1,0 +1,42 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ec: <https://metafore.ai/ec#> .
+@prefix : <https://metafore.ai/shapes#> .
+
+# Blocking Shape 1 — every certified entity is well-formed and carries provenance.
+:EntityShape
+  a sh:NodeShape ;
+  sh:targetClass ec:Entity ;
+
+  sh:property [
+    sh:path ec:id ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every entity must have exactly one stable Phoenix ID." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:nativeName ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every entity must have a Salesforce native object name." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:concept ;
+    sh:minCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "Every entity must map to an ec: concept." ;
+  ] ;
+
+  sh:property [
+    sh:path ec:sourceArtifact ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Violation ;
+    sh:message "Every certified entity must have source provenance." ;
+  ] .

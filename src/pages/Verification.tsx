@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ShieldCheck,
@@ -9,6 +9,8 @@ import {
   Download,
   Wrench,
   PauseCircle,
+  Loader2,
+  FileCheck2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, EmptyState, StatTile, InfoTip } from "@/components/ui";
@@ -18,13 +20,18 @@ import { downloadJson, cn } from "@/lib/utils";
 import { buildKnowledgeGraph } from "@/lib/graph";
 import { mapObjectsToConcepts } from "@/lib/concept-mapping";
 import { runVerification, type CheckResult } from "@/lib/verification";
+import {
+  toPhoenixGraph,
+  validateShacl,
+  type ShaclValidationResponse,
+} from "@/lib/shacl";
 
 export default function Verification() {
   const navigate = useNavigate();
   const { metadata, status } = usePipeline();
 
-  const report = useMemo(() => {
-    if (!metadata) return null;
+  const { report, phoenixGraph } = useMemo(() => {
+    if (!metadata) return { report: null, phoenixGraph: null };
     const graph = buildKnowledgeGraph(metadata, {
       includeFields: true,
       includeFlows: true,
@@ -33,8 +40,31 @@ export default function Verification() {
       includeSecurity: true,
     });
     const mapping = mapObjectsToConcepts(metadata);
-    return runVerification(graph, mapping);
+    return { report: runVerification(graph, mapping), phoenixGraph: toPhoenixGraph(graph, mapping) };
   }, [metadata]);
+
+  const [shacl, setShacl] = useState<ShaclValidationResponse | "loading" | null>(null);
+  const [shaclError, setShaclError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!phoenixGraph) {
+      setShacl(null);
+      return;
+    }
+    let cancelled = false;
+    setShacl("loading");
+    setShaclError(null);
+    validateShacl(phoenixGraph)
+      .then((r) => !cancelled && setShacl(r))
+      .catch((e) => {
+        if (cancelled) return;
+        setShacl(null);
+        setShaclError((e as Error).message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [phoenixGraph]);
 
   if (status !== "ready" || !report) {
     return (
@@ -146,6 +176,9 @@ export default function Verification() {
         <StatTile code="CHECKS" value={checks.length} label="Total checks run" />
       </div>
 
+      {/* SHACL conformance */}
+      <ShaclCard shacl={shacl} error={shaclError} />
+
       {/* Blocking */}
       <SectionHeader
         title="Blocking checks"
@@ -170,6 +203,123 @@ export default function Verification() {
         ))}
       </div>
     </AppLayout>
+  );
+}
+
+function ShaclCard({
+  shacl,
+  error,
+}: {
+  shacl: ShaclValidationResponse | "loading" | null;
+  error: string | null;
+}) {
+  const [showFindings, setShowFindings] = useState(false);
+
+  if (error) {
+    return (
+      <Card className="mt-4 border-gray-200 p-4">
+        <div className="flex items-center gap-2.5">
+          <FileCheck2 size={18} className="shrink-0 text-gray-400" />
+          <div>
+            <h4 className="text-sm font-semibold text-gray-900">
+              SHACL structural conformance
+            </h4>
+            <p className="mt-0.5 text-xs text-gray-500">
+              Couldn't reach the SHACL validator: {error}
+            </p>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  if (shacl === "loading" || shacl === null) {
+    return (
+      <Card className="mt-4 border-gray-200 p-4">
+        <div className="flex items-center gap-2.5 text-sm text-gray-500">
+          <Loader2 size={18} className="animate-spin text-brand-600" />
+          Running the SHACL shape suite over the graph…
+        </div>
+      </Card>
+    );
+  }
+
+  const conforms = shacl.conforms;
+  const findings = [...shacl.blockingFailures, ...shacl.advisories];
+
+  return (
+    <Card
+      className={cn(
+        "mt-4 p-4",
+        conforms ? "border-success-200 bg-success-50/40" : "border-error-200 bg-error-50/40"
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          {conforms ? (
+            <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success-600" />
+          ) : (
+            <XCircle size={18} className="mt-0.5 shrink-0 text-error-600" />
+          )}
+          <div>
+            <h4 className="flex items-center gap-1 text-sm font-semibold text-gray-900">
+              SHACL: {conforms ? "Conforms" : "Failed"}
+              <InfoTip text="A formal SHACL shape suite validates the graph's structure (serialized to RDF) before certification. Blocking violations hold the certificate; advisories are flagged but don't block." />
+            </h4>
+            <p className="mt-0.5 text-xs text-gray-600">
+              {shacl.summary.blockingViolationCount} blocking{" "}
+              {shacl.summary.blockingViolationCount === 1 ? "violation" : "violations"} ·{" "}
+              {shacl.summary.advisoryWarningCount} advisory ·{" "}
+              <span className="font-medium">{shacl.summary.shapeSuiteVersion}</span>
+            </p>
+            <p className="mt-0.5 break-all font-mono text-[11px] text-gray-400">
+              {shacl.summary.validationReportHash}
+            </p>
+          </div>
+        </div>
+        {findings.length > 0 && (
+          <button
+            onClick={() => setShowFindings((s) => !s)}
+            className="shrink-0 text-[11px] font-semibold text-brand-600 hover:underline"
+          >
+            {showFindings ? "hide" : "inspect"}
+          </button>
+        )}
+      </div>
+
+      {showFindings && findings.length > 0 && (
+        <div className="mt-3 overflow-x-auto rounded-xl border border-gray-100 bg-white">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-gray-100 bg-gray-50 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                <th className="px-3 py-2">Severity</th>
+                <th className="px-3 py-2">Node</th>
+                <th className="px-3 py-2">Path</th>
+                <th className="px-3 py-2">Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              {findings.map((f) => (
+                <tr key={f.id} className="border-b border-gray-50 last:border-0">
+                  <td className="px-3 py-1.5">
+                    <Badge tone={f.severity === "Violation" ? "error" : "warning"}>
+                      {f.severity === "Violation" ? "Blocking" : "Advisory"}
+                    </Badge>
+                  </td>
+                  <td className="px-3 py-1.5 font-mono text-[11px] text-gray-700">
+                    {f.focusNode}
+                  </td>
+                  <td className="px-3 py-1.5 font-mono text-[11px] text-gray-500">
+                    {f.resultPath ?? "—"}
+                  </td>
+                  <td className="px-3 py-1.5 text-gray-600">{f.message}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   );
 }
 
