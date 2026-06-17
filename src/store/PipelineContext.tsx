@@ -22,6 +22,7 @@ import {
   loadSession,
   deleteSession,
   clearCurrentSession,
+  clearAllSessions,
   listRecentSessions,
   type SessionMeta,
 } from "@/lib/storage/sessions";
@@ -46,6 +47,8 @@ interface PipelineState {
   resumeSession: (id: string) => Promise<void>;
   /** Delete a saved session. */
   removeSession: (id: string) => Promise<void>;
+  /** Wipe all locally stored sessions (clear the cache). */
+  clearStorage: () => Promise<void>;
   /** True when the loaded org was auto-restored from a prior session. */
   restored: boolean;
 }
@@ -169,6 +172,13 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
     setRecent(await deleteSession(id));
   }, []);
 
+  // Clear the cache: wipe all stored sessions; next refresh starts fresh.
+  const clearStorage = useCallback(async () => {
+    await clearAllSessions();
+    setRecent([]);
+    setRestored(false);
+  }, []);
+
   const reset = useCallback(() => {
     setStatus("idle");
     setMetadata(null);
@@ -193,6 +203,7 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       recent,
       resumeSession,
       removeSession,
+      clearStorage,
       restored,
     }),
     [
@@ -207,6 +218,7 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       recent,
       resumeSession,
       removeSession,
+      clearStorage,
       restored,
     ]
   );

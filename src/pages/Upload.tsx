@@ -56,6 +56,7 @@ export default function UploadPage() {
     recent,
     resumeSession,
     removeSession,
+    clearStorage,
     restored,
   } = usePipeline();
   const [dragging, setDragging] = useState(false);
@@ -204,8 +205,23 @@ export default function UploadPage() {
 
       {recent.length > 0 && (
         <Card className="mb-6 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-            <History size={16} className="text-brand-600" /> Recent sessions
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+              <History size={16} className="text-brand-600" /> Recent sessions
+            </div>
+            <button
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Clear all saved sessions from this browser? This can't be undone."
+                  )
+                )
+                  void clearStorage();
+              }}
+              className="flex items-center gap-1 text-xs font-semibold text-gray-400 transition-colors hover:text-error-600"
+            >
+              <Trash2 size={13} /> Clear all
+            </button>
           </div>
           <p className="mt-0.5 text-xs text-gray-500">
             Resume a previously loaded org — no re-upload needed (saved locally in

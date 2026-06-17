@@ -70,3 +70,8 @@ export async function idbSet(key: string, value: unknown): Promise<void> {
 export async function idbDel(key: string): Promise<void> {
   await run("readwrite", (s) => s.delete(key));
 }
+
+/** Wipe the entire key–value store (all saved sessions + pointers). */
+export async function idbClear(): Promise<void> {
+  await run("readwrite", (s) => s.clear());
+}

@@ -6,7 +6,7 @@
  * session is pointed to by `current`; the `recent` index lists the last few.
  */
 import type { ParsedMetadata } from "@/lib/parser";
-import { idbGet, idbSet, idbDel } from "./db";
+import { idbGet, idbSet, idbDel, idbClear } from "./db";
 
 export interface SessionMeta {
   id: string;
@@ -82,6 +82,11 @@ export async function loadSession(id: string): Promise<StoredSession | undefined
 
 export async function clearCurrentSession(): Promise<void> {
   await idbDel(CURRENT_KEY);
+}
+
+/** Wipe ALL stored sessions + the current/recent pointers. */
+export async function clearAllSessions(): Promise<void> {
+  await idbClear();
 }
 
 /** Delete a session; returns the updated recent list. */
