@@ -15,6 +15,12 @@ import {
   llmConfigured,
 } from "./workflow.js";
 import { emailConfigured } from "./email.js";
+import {
+  getGraphStore,
+  resolveBackend,
+  defaultBackend,
+  allBackendStatuses,
+} from "./graph/store.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -259,6 +265,228 @@ app.post("/api/certificate/verify", (req, res) => {
     res.json(verifyCertificate(req.body ?? {}));
   } catch (err) {
     res.status(400).json({ error: "CERT_VERIFY_FAILED", message: err.message });
+  }
+});
+
+// --- Graph store (pluggable backend: FalkorDB or Memgraph) ------------------
+
+/** Resolve the GraphStore adapter for this request's backend. */
+function storeFor(req) {
+  return getGraphStore(resolveBackend(req));
+}
+
+/** Middleware: attaches req.graphStore, or 503s if that backend isn't set up. */
+function requireGraphStore(req, res, next) {
+  const store = storeFor(req);
+  if (!store.isConfigured()) {
+    const help =
+      store.backend === "memgraph"
+        ? "Memgraph is not configured. Set MEMGRAPH_HOST in .env (e.g. MEMGRAPH_HOST=localhost) and restart. " +
+          "Start Memgraph with: docker run -p 7687:7687 memgraph/memgraph-mage  (Lab UI: docker run -p 3001:3000 memgraph/lab)"
+        : "FalkorDB is not configured. Set FALKORDB_HOST in .env (e.g. FALKORDB_HOST=localhost) and restart. " +
+          "Start FalkorDB with: docker run -p 6379:6379 -p 3000:3000 falkordb/falkordb";
+    return res.status(503).json({
+      error: "GRAPH_STORE_NOT_CONFIGURED",
+      backend: store.backend,
+      message: help,
+    });
+  }
+  req.graphStore = store;
+  next();
+}
+
+// Graph-store status. Reports the resolved backend (back-compat fields kept) and
+// every known backend so the UI can render a backend picker.
+app.get("/api/graph/status", (req, res) => {
+  const s = storeFor(req).status();
+  res.json({
+    ...s,
+    configured: s.configured,
+    host: s.host,
+    port: s.port,
+    defaultBackend: defaultBackend(),
+    backends: allBackendStatuses(),
+  });
+});
+
+// List all stored graphs in the selected backend.
+app.get("/api/graph/list", requireGraphStore, async (req, res) => {
+  try {
+    res.json({ graphs: await req.graphStore.listGraphs(), backend: req.graphStore.backend });
+  } catch (err) {
+    console.warn(`[${req.graphStore.backend}] list failed: ${err.message}`);
+    res.status(500).json({ error: "GRAPH_LIST_FAILED", message: err.message });
+  }
+});
+
+// Push (upsert) a KnowledgeGraph JSON payload into the selected backend.
+// Body: { graphName, nodes, edges, stats, backend? }
+app.post("/api/graph/push", requireGraphStore, async (req, res) => {
+  const { graphName, nodes, edges, stats } = req.body ?? {};
+  if (!graphName || !nodes || !edges) {
+    return res.status(400).json({
+      error: "MISSING_FIELDS",
+      message: "Provide graphName, nodes, and edges in the request body.",
+    });
+  }
+  try {
+    const result = await req.graphStore.pushGraph(graphName, { nodes, edges, stats });
+    console.log(
+      `[${req.graphStore.backend}] pushed graph "${graphName}" — ${nodes.length} nodes, ${edges.length} edges`
+    );
+    res.json({ ...result, backend: req.graphStore.backend });
+  } catch (err) {
+    console.warn(`[${req.graphStore.backend}] push failed: ${err.message}`);
+    res.status(500).json({ error: "GRAPH_PUSH_FAILED", message: err.message });
+  }
+});
+
+// Run an OpenCypher query against a named graph in the selected backend.
+// Body: { graphName, cypher, backend? }
+app.post("/api/graph/query", requireGraphStore, async (req, res) => {
+  const { graphName, cypher } = req.body ?? {};
+  if (!graphName || !cypher) {
+    return res.status(400).json({
+      error: "MISSING_FIELDS",
+      message: "Provide graphName and cypher in the request body.",
+    });
+  }
+  try {
+    const result = await req.graphStore.queryGraph(graphName, cypher);
+    res.json(result);
+  } catch (err) {
+    console.warn(`[${req.graphStore.backend}] query failed: ${err.message}`);
+    res.status(500).json({ error: "GRAPH_QUERY_FAILED", message: err.message });
+  }
+});
+
+// GraphRAG: translate a natural-language question into Cypher via LLM, run it,
+// and return both the generated query and the results. Backend-agnostic — it
+// runs the generated Cypher through whichever store the request selected.
+// Body: { graphName, question, backend? }
+app.post("/api/graph/graphrag", requireGraphStore, async (req, res) => {
+  const { graphName, question } = req.body ?? {};
+  if (!graphName || !question) {
+    return res.status(400).json({
+      error: "MISSING_FIELDS",
+      message: "Provide graphName and question in the request body.",
+    });
+  }
+
+  const openaiKey = cleanKey(process.env.OPENAI_API_KEY);
+  const anthropicKey = cleanKey(process.env.ANTHROPIC_API_KEY);
+  if (!openaiKey && !anthropicKey) {
+    return res.status(503).json({
+      error: "LLM_NOT_CONFIGURED",
+      message: "GraphRAG requires an LLM key (OPENAI_API_KEY or ANTHROPIC_API_KEY). Add one to .env.",
+    });
+  }
+
+  const systemPrompt = `You are an expert in OpenCypher and Salesforce metadata knowledge graphs.
+The graph has these node labels and properties:
+- Object  {id, label, apiName, custom, sharingModel, confidence}
+- Field   {id, label, apiName, type, required, unique, confidence}
+- RecordType {id, label, apiName, active, confidence}
+- Flow    {id, label, apiName, status, processType, confidence}
+- ApexClass {id, label, apiName, logicCategory, confidence}
+- PermissionSet {id, label, apiName, confidence}
+- Profile {id, label, apiName, confidence}
+
+Relationship types (all carry confidence and derivation):
+- HAS_FIELD       (Object)->(Field)
+- REFERENCES      (Field)->(Object)
+- RECORD_TYPE_OF  (RecordType)->(Object)
+- AUTOMATES       (Flow)->(Object)
+- OPERATES_ON     (ApexClass)->(Object)
+- GRANTS_ACCESS   (PermissionSet|Profile)->(Object)
+- BUSINESS_RELATED (Object)->(Object)
+
+Write a single valid OpenCypher query that answers the user's question.
+Return ONLY the Cypher query with no markdown fences, no explanation, no comments.`;
+
+  let generatedCypher = null;
+
+  // Try OpenAI first (using fetch, same as llm.js).
+  if (openaiKey) {
+    try {
+      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${openaiKey}`,
+        },
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: question },
+          ],
+          max_tokens: 512,
+          temperature: 0,
+        }),
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        generatedCypher = json.choices?.[0]?.message?.content?.trim();
+      }
+    } catch (err) {
+      console.warn(`[falkordb] GraphRAG OpenAI failed: ${err.message}`);
+    }
+  }
+
+  // Fall back to Claude (using fetch, same as claude.js).
+  if (!generatedCypher && anthropicKey) {
+    try {
+      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": anthropicKey,
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify({
+          model: ANTHROPIC_MODEL,
+          max_tokens: 512,
+          system: systemPrompt,
+          messages: [{ role: "user", content: question }],
+        }),
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        generatedCypher = json.content?.[0]?.text?.trim();
+      }
+    } catch (err) {
+      console.warn(`[falkordb] GraphRAG Claude failed: ${err.message}`);
+    }
+  }
+
+  if (!generatedCypher) {
+    return res.status(502).json({
+      error: "GRAPHRAG_CYPHER_FAILED",
+      message: "Could not generate a Cypher query from the question.",
+    });
+  }
+
+  try {
+    const queryResult = await req.graphStore.queryGraph(graphName, generatedCypher);
+    res.json({ cypher: generatedCypher, ...queryResult, question });
+  } catch (err) {
+    console.warn(`[${req.graphStore.backend}] GraphRAG query execution failed: ${err.message}`);
+    res.status(500).json({
+      error: "GRAPHRAG_QUERY_FAILED",
+      message: err.message,
+      cypher: generatedCypher,
+    });
+  }
+});
+
+// Delete a named graph from the selected backend. Backend via ?backend=.
+app.delete("/api/graph/:name", requireGraphStore, async (req, res) => {
+  try {
+    res.json(await req.graphStore.deleteGraph(req.params.name));
+  } catch (err) {
+    console.warn(`[${req.graphStore.backend}] delete failed: ${err.message}`);
+    res.status(500).json({ error: "GRAPH_DELETE_FAILED", message: err.message });
   }
 });
 

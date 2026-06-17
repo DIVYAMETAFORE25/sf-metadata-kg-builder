@@ -13,6 +13,7 @@ import BusinessSpec from "./pages/BusinessSpec";
 import Workflows from "./pages/Workflows";
 import Ontology from "./pages/Ontology";
 import InfoPage from "./pages/InfoPage";
+import GraphDatabase from "./pages/GraphDatabase";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
       <Route path="/classification" element={<ConceptMapping />} />
       <Route path="/graph" element={<KnowledgeGraph />} />
       <Route path="/ontology" element={<Ontology />} />
+      <Route path="/falkordb" element={<GraphDatabase />} />
       <Route path="/validation" element={<Verification />} />
       <Route path="/certificate" element={<CertificatePage />} />
       <Route path="/lineage" element={<Lineage />} />

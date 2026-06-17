@@ -1,4 +1,50 @@
 services:
+  # FalkorDB graph database — Redis-compatible, persists knowledge graphs.
+  # Exposes the browser UI on port 3000 and the Redis/graph protocol on 6379.
+  falkordb:
+    image: falkordb/falkordb:latest
+    container_name: sf-metadata-kg-builder-falkordb
+    ports:
+      - "6379:6379"
+      - "3000:3000"
+    volumes:
+      - falkordb-data:/var/lib/falkordb/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "6379", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Memgraph — optional second graph backend (Bolt on 7687). Brought up only
+  # with the "memgraph" profile so the default stack is unchanged:
+  #   docker compose --profile memgraph up -d
+  memgraph:
+    image: memgraph/memgraph-mage:latest
+    container_name: sf-metadata-kg-builder-memgraph
+    profiles: ["memgraph"]
+    command: ["--bolt-port=7687"]
+    ports:
+      - "7687:7687"
+    volumes:
+      - memgraph-data:/var/lib/memgraph
+    restart: unless-stopped
+
+  # Memgraph Lab — visual browser for Memgraph. Mapped to :3001 because FalkorDB
+  # Browser already owns :3000. Quick-connects to the memgraph service.
+  memgraph-lab:
+    image: memgraph/lab:latest
+    container_name: sf-metadata-kg-builder-memgraph-lab
+    profiles: ["memgraph"]
+    ports:
+      - "3001:3000"
+    environment:
+      - QUICK_CONNECT_MG_HOST=memgraph
+      - QUICK_CONNECT_MG_PORT=7687
+    depends_on:
+      - memgraph
+    restart: unless-stopped
+
   # Production build served by nginx. Proxies /api/* to the api service.
   web:
     build:
@@ -10,6 +56,7 @@ services:
       - "8090:80"
     depends_on:
       - api
+      - falkordb
     restart: unless-stopped
 
   # LLM enrichment proxy. Holds the provider keys server-side (from root .env).
@@ -33,6 +80,19 @@ services:
       - SMTP_PASS=${SMTP_PASS:-}
       - SMTP_FROM=${SMTP_FROM:-}
       - PORT=8787
+      # FalkorDB: always use the Docker service name inside the compose network.
+      # (For local dev without Docker, .env sets FALKORDB_HOST=localhost.)
+      - FALKORDB_HOST=falkordb
+      - FALKORDB_PORT=6379
+      # Default graph backend (falkordb | memgraph). Override per request in the UI.
+      - GRAPH_BACKEND=${GRAPH_BACKEND:-falkordb}
+      # Memgraph (only reachable when started with --profile memgraph). The
+      # adapter connects lazily, so this is harmless when memgraph isn't running.
+      - MEMGRAPH_HOST=${MEMGRAPH_HOST:-memgraph}
+      - MEMGRAPH_PORT=${MEMGRAPH_PORT:-7687}
+    depends_on:
+      falkordb:
+        condition: service_healthy
     expose:
       - "8787"
     ports:
@@ -59,3 +119,5 @@ services:
 volumes:
   sf-auth:
   sf-config:
+  falkordb-data:
+  memgraph-data:
