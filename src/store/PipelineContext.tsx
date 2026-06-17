@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -15,6 +16,15 @@ import {
   type ParsedMetadata,
 } from "@/lib/parser";
 import type { ParsedOntology } from "@/lib/ontology-import";
+import {
+  saveCurrentSession,
+  getCurrentSession,
+  loadSession,
+  deleteSession,
+  clearCurrentSession,
+  listRecentSessions,
+  type SessionMeta,
+} from "@/lib/storage/sessions";
 
 export type ParseStatus = "idle" | "parsing" | "ready" | "error";
 
@@ -30,6 +40,14 @@ interface PipelineState {
   ontology: ParsedOntology | null;
   /** Replace (or clear) the active custom ontology. */
   setOntology: (ontology: ParsedOntology | null) => void;
+  /** Recently saved sessions (persisted in IndexedDB). */
+  recent: SessionMeta[];
+  /** Resume a saved session by id. */
+  resumeSession: (id: string) => Promise<void>;
+  /** Delete a saved session. */
+  removeSession: (id: string) => Promise<void>;
+  /** True when the loaded org was auto-restored from a prior session. */
+  restored: boolean;
 }
 
 const PipelineContext = createContext<PipelineState | undefined>(undefined);
@@ -40,6 +58,28 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [bundleName, setBundleName] = useState<string | null>(null);
   const [ontology, setOntology] = useState<ParsedOntology | null>(null);
+  const [recent, setRecent] = useState<SessionMeta[]>([]);
+  const [restored, setRestored] = useState(false);
+
+  // Hydrate the last session + recent list on first mount, so a refresh keeps
+  // the loaded org instead of dropping back to an empty pipeline.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const current = await getCurrentSession();
+      if (!cancelled && current?.metadata) {
+        setMetadata(current.metadata);
+        setBundleName(current.bundleName);
+        setStatus("ready");
+        setRestored(true);
+      }
+      const list = await listRecentSessions();
+      if (!cancelled) setRecent(list);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const parseFromFiles = useCallback(async (files: File[]) => {
     if (!files.length) return;
@@ -72,6 +112,10 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       setMetadata(result);
       setBundleName(name);
       setStatus("ready");
+      setRestored(false);
+      void saveCurrentSession(result, name).then(async () =>
+        setRecent(await listRecentSessions())
+      );
     } catch (err) {
       setError((err as Error).message);
       setStatus("error");
@@ -97,6 +141,10 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
         setMetadata(result);
         setBundleName(sourceName);
         setStatus("ready");
+        setRestored(false);
+        void saveCurrentSession(result, sourceName).then(async () =>
+          setRecent(await listRecentSessions())
+        );
       } catch (err) {
         setError((err as Error).message);
         setStatus("error");
@@ -105,12 +153,30 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  // Resume a saved session (no re-parse needed) and delete one.
+  const resumeSession = useCallback(async (id: string) => {
+    const s = await loadSession(id);
+    if (!s?.metadata) return;
+    setMetadata(s.metadata);
+    setBundleName(s.bundleName);
+    setStatus("ready");
+    setError(null);
+    setRestored(true);
+    setRecent(await listRecentSessions());
+  }, []);
+
+  const removeSession = useCallback(async (id: string) => {
+    setRecent(await deleteSession(id));
+  }, []);
+
   const reset = useCallback(() => {
     setStatus("idle");
     setMetadata(null);
     setError(null);
     setBundleName(null);
     setOntology(null);
+    setRestored(false);
+    void clearCurrentSession();
   }, []);
 
   const value = useMemo<PipelineState>(
@@ -124,6 +190,10 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       reset,
       ontology,
       setOntology,
+      recent,
+      resumeSession,
+      removeSession,
+      restored,
     }),
     [
       status,
@@ -134,6 +204,10 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
       parseFromMetadataFiles,
       reset,
       ontology,
+      recent,
+      resumeSession,
+      removeSession,
+      restored,
     ]
   );
 

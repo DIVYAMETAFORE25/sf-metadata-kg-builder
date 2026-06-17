@@ -10,6 +10,9 @@ import {
   DownloadCloud,
   Plug,
   KeyRound,
+  History,
+  RotateCcw,
+  Trash2,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
 import { Badge, Button, Card, ErrorNotice } from "@/components/ui";
@@ -44,8 +47,17 @@ function detectBrowser(): "chrome" | "edge" | "firefox" | null {
 
 export default function UploadPage() {
   const navigate = useNavigate();
-  const { status, error, parseFromFiles, parseFromMetadataFiles, metadata } =
-    usePipeline();
+  const {
+    status,
+    error,
+    parseFromFiles,
+    parseFromMetadataFiles,
+    metadata,
+    recent,
+    resumeSession,
+    removeSession,
+    restored,
+  } = usePipeline();
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
@@ -181,6 +193,58 @@ export default function UploadPage() {
         title="Upload Metadata"
         description="Upload a Salesforce source-format bundle (force-app.zip) or a folder of metadata files. Stage 1 parses the raw XML and Apex into structured artifact records."
       />
+
+      {restored && metadata && (
+        <div className="mb-4 flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-2.5 text-sm text-success-700">
+          <CheckCircle2 size={16} className="shrink-0" />
+          Restored your last session — {metadata.objects.length} objects,{" "}
+          {metadata.fields.length} fields. (Stored locally; nothing left your machine.)
+        </div>
+      )}
+
+      {recent.length > 0 && (
+        <Card className="mb-6 p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+            <History size={16} className="text-brand-600" /> Recent sessions
+          </div>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Resume a previously loaded org — no re-upload needed (saved locally in
+            your browser via IndexedDB).
+          </p>
+          <div className="mt-3 space-y-1.5">
+            {recent.map((s) => (
+              <div
+                key={s.id}
+                className="flex items-center gap-3 rounded-lg border border-gray-100 px-3 py-2 transition-colors hover:bg-gray-50"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium text-gray-800">
+                    {s.name}
+                  </div>
+                  <div className="text-xs text-gray-400">
+                    {s.objects} objects · {s.fields} fields ·{" "}
+                    {new Date(s.savedAt).toLocaleString()}
+                  </div>
+                </div>
+                <Button
+                  variant="secondary"
+                  icon={RotateCcw}
+                  onClick={() => void resumeSession(s.id)}
+                >
+                  Resume
+                </Button>
+                <button
+                  onClick={() => void removeSession(s.id)}
+                  className="text-gray-300 transition-colors hover:text-error-500"
+                  title="Delete session"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
