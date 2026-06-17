@@ -1,6 +1,32 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { AlertTriangle, ChevronDown, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Animated count-up for numeric KPIs — gives the stat tiles a bit of life. */
+function CountUp({ value, duration = 650 }: { value: number; duration?: number }) {
+  const [n, setN] = useState(0);
+  const target = useRef(value);
+  target.current = value;
+  useEffect(() => {
+    let raf = 0;
+    const start = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setN(Math.round(target.current * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+  return <>{n.toLocaleString()}</>;
+}
 
 type IconType = ComponentType<{ size?: number | string; className?: string }>;
 
@@ -100,7 +126,7 @@ export function StatTile({
   return (
     <div
       className={cn(
-        "relative flex flex-col rounded-2xl border p-5",
+        "lift relative flex flex-col rounded-2xl border p-5",
         highlight
           ? "border-brand-700 bg-brand-700 text-white shadow-lg"
           : "border-gray-200 bg-white shadow-xs"
@@ -128,7 +154,7 @@ export function StatTile({
           highlight ? "text-white" : "text-gray-900"
         )}
       >
-        {value}
+        {typeof value === "number" ? <CountUp value={value} /> : value}
       </span>
       <span
         className={cn(
@@ -200,7 +226,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all active:scale-[0.97] disabled:cursor-not-allowed",
         variants[variant],
         className
       )}

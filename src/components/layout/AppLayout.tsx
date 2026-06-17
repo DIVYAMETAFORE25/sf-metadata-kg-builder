@@ -1,12 +1,20 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">
       <Sidebar />
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[1180px] px-8 py-8">{children}</div>
+        {/* key={pathname} re-triggers the entrance animation on each navigation. */}
+        <div
+          key={pathname}
+          className="animate-fade-up mx-auto max-w-[1180px] px-8 py-8"
+        >
+          {children}
+        </div>
       </main>
     </div>
   );
