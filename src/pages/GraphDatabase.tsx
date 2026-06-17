@@ -15,7 +15,15 @@ import {
   ExternalLink,
 } from "lucide-react";
 import AppLayout, { PageHeader } from "@/components/layout/AppLayout";
-import { Badge, Button, Card, StatTile } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  SectionHeading,
+  SegmentedControl,
+  StatTile,
+} from "@/components/ui";
 import { cn, formatNumber } from "@/lib/utils";
 import { confidenceBand, confidencePct, DERIVATION_LABELS } from "@/lib/glossary";
 import { DERIVATION_STYLES } from "@/lib/graph";
@@ -303,7 +311,7 @@ function ResultsTable({ result }: { result: QueryResult }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+            <tr className="border-b border-gray-100 bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
               {cols.map((col) => (
                 <th key={col} className="px-4 py-2.5">
                   {col}
@@ -313,7 +321,10 @@ function ResultsTable({ result }: { result: QueryResult }) {
           </thead>
           <tbody>
             {rows.map((row, i) => (
-              <tr key={i} className="border-b border-gray-50 hover:bg-gray-50/60">
+              <tr
+                key={i}
+                className="border-b border-gray-50 transition-colors hover:bg-gray-50/60"
+              >
                 {cols.map((col, ci) => (
                   <td key={col} className="px-4 py-2.5 align-top">
                     <Cell value={row[col]} kind={kinds[ci]} first={ci === 0} />
@@ -517,39 +528,33 @@ export default function GraphDatabase() {
     }
   };
 
-  // Segmented backend picker — shared across all render branches.
+  // Segmented backend picker — shared across all render branches. Each option
+  // gets a small status dot (green when that backend is configured server-side).
   const backendToggle = (
-    <div className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
-      {BACKENDS.map((b) => {
+    <SegmentedControl<GraphBackend>
+      size="sm"
+      value={backend}
+      onChange={setBackend}
+      options={BACKENDS.map((b) => {
         const cfg = status?.backends?.find((s) => s.backend === b.id);
-        const isActive = backend === b.id;
-        return (
-          <button
-            key={b.id}
-            onClick={() => setBackend(b.id)}
-            title={
-              cfg && !cfg.configured
-                ? `${b.label} is not configured on the server`
-                : `Use ${b.label}`
-            }
+        const configured = cfg?.configured ?? false;
+        const Dot = ({
+          className,
+        }: {
+          size?: number | string;
+          className?: string;
+        }) => (
+          <span
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-              isActive
-                ? "bg-white text-gray-900 shadow-xs ring-1 ring-gray-200"
-                : "text-gray-500 hover:text-gray-700"
+              "inline-block h-1.5 w-1.5 rounded-full",
+              configured ? "bg-success-500" : "bg-gray-300",
+              className
             )}
-          >
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                cfg?.configured ? "bg-green-500" : "bg-gray-300"
-              )}
-            />
-            {b.label}
-          </button>
+          />
         );
+        return { value: b.id, label: b.label, icon: Dot };
       })}
-    </div>
+    />
   );
 
   const browserUrl = status?.browserUrl ?? "http://localhost:3000";
@@ -592,15 +597,11 @@ export default function GraphDatabase() {
           actions={backendToggle}
         />
         <div className="mx-auto max-w-xl space-y-5">
-          <div className="flex flex-col items-center rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-8 py-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-gray-400 shadow-sm ring-1 ring-gray-200">
-              <ServerCrash size={22} />
-            </div>
-            <h3 className="mt-4 text-base font-semibold text-gray-900">{label} not configured</h3>
-            <p className="mt-1 text-sm text-gray-500">
-              Follow the two steps below to enable graph persistence and visualization.
-            </p>
-          </div>
+          <EmptyState
+            icon={ServerCrash}
+            title={`${label} not configured`}
+            description="Follow the two steps below to enable graph persistence and visualization."
+          />
 
           <div className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
             <div className="px-5 py-4">
@@ -657,7 +658,7 @@ export default function GraphDatabase() {
               href={browserUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 transition-all hover:bg-gray-50 active:scale-[0.97]"
             >
               <ExternalLink size={14} />
               {browserLabel}
@@ -745,10 +746,11 @@ export default function GraphDatabase() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_1fr]">
         {/* Left: graph list */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-700">Stored Graphs</h2>
-            <span className="text-xs text-gray-400">{graphs.length} total</span>
-          </div>
+          <SectionHeading
+            title="Stored Graphs"
+            actions={<span className="text-xs text-gray-400">{graphs.length} total</span>}
+            className="mb-0"
+          />
 
           {graphs.length === 0 ? (
             <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center">
@@ -794,47 +796,38 @@ export default function GraphDatabase() {
           ) : (
             <>
               {/* Tab bar */}
-              <div className="flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1">
-                <button
-                  onClick={() => setTab("cypher")}
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
-                    tab === "cypher"
-                      ? "bg-white text-gray-900 shadow-xs ring-1 ring-gray-200"
-                      : "text-gray-500 hover:text-gray-700"
-                  )}
-                >
-                  <Code2 size={15} />
-                  Cypher Query
-                </button>
-                <button
-                  onClick={() => setTab("graphrag")}
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
-                    tab === "graphrag"
-                      ? "bg-white text-gray-900 shadow-xs ring-1 ring-gray-200"
-                      : "text-gray-500 hover:text-gray-700"
-                  )}
-                >
-                  <MessageSquare size={15} />
-                  GraphRAG
-                </button>
-              </div>
+              <SegmentedControl<QueryTab>
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: "cypher", label: "Cypher Query", icon: Code2 },
+                  { value: "graphrag", label: "GraphRAG", icon: MessageSquare },
+                ]}
+              />
 
               {/* Cypher tab */}
               {tab === "cypher" && (
                 <Card className="p-4 space-y-3">
                   {/* Sample picker */}
                   <div className="flex flex-wrap gap-1.5">
-                    {SAMPLE_QUERIES.map((s) => (
-                      <button
-                        key={s.label}
-                        onClick={() => setCypher(s.cypher)}
-                        className="rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-xs text-gray-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
-                      >
-                        {s.label}
-                      </button>
-                    ))}
+                    {SAMPLE_QUERIES.map((s) => {
+                      const active = cypher === s.cypher;
+                      return (
+                        <button
+                          key={s.label}
+                          type="button"
+                          onClick={() => setCypher(s.cypher)}
+                          className={cn(
+                            "rounded-lg px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition-colors",
+                            active
+                              ? "bg-brand-50 text-brand-700 ring-brand-200"
+                              : "bg-white text-gray-600 ring-gray-300 hover:bg-gray-50 hover:text-gray-800"
+                          )}
+                        >
+                          {s.label}
+                        </button>
+                      );
+                    })}
                   </div>
 
                   <textarea

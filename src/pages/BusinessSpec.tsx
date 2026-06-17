@@ -20,8 +20,8 @@ import {
   EmptyState,
   StatTile,
   TechnicalDetail,
+  SectionHeading,
 } from "@/components/ui";
-import PhaseStrip from "@/components/PhaseStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { downloadJson, cn } from "@/lib/utils";
 import { buildBusinessSpec } from "@/lib/business-spec";
@@ -95,10 +95,6 @@ export default function BusinessSpec() {
         }
       />
 
-      <div className="mb-5">
-        <PhaseStrip currentId="brd" />
-      </div>
-
       {/* Readiness */}
       <div
         className={cn(
@@ -131,11 +127,11 @@ export default function BusinessSpec() {
       </div>
 
       {/* Entities spec */}
-      <Card accent className="mt-4 p-5">
-        <h2 className="text-base font-semibold text-gray-900">Entities</h2>
-        <p className="mt-0.5 text-sm text-gray-500">
-          Each Salesforce object, mapped to its shared concept.
-        </p>
+      <Card accent className="mt-5 p-5">
+        <SectionHeading
+          title="Entities"
+          hint="Each Salesforce object, mapped to its shared concept."
+        />
         <div className="mt-4 space-y-5">
           {model.entities.map((e) => (
             <div key={e.apiName} className="border-t border-gray-100 pt-4 first:border-0 first:pt-0">
@@ -152,18 +148,21 @@ export default function BusinessSpec() {
                 <div className="mt-2 overflow-x-auto rounded-lg border border-gray-100">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-gray-100 bg-gray-50 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                        <th className="px-3 py-1.5">Field</th>
-                        <th className="px-3 py-1.5">Type</th>
-                        <th className="px-3 py-1.5">Required</th>
+                      <tr className="border-b border-gray-100 bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                        <th className="px-4 py-2.5">Field</th>
+                        <th className="px-4 py-2.5">Type</th>
+                        <th className="px-4 py-2.5">Required</th>
                       </tr>
                     </thead>
                     <tbody>
                       {e.fields.map((f) => (
-                        <tr key={f.name} className="border-b border-gray-50 last:border-0">
-                          <td className="px-3 py-1.5 font-mono text-gray-800">{f.name}</td>
-                          <td className="px-3 py-1.5 text-gray-600">{f.type}</td>
-                          <td className="px-3 py-1.5 text-gray-500">{f.required ? "Yes" : "—"}</td>
+                        <tr
+                          key={f.name}
+                          className="border-b border-gray-50 transition-colors even:bg-gray-50/40 last:border-0 hover:bg-gray-50/60"
+                        >
+                          <td className="px-4 py-2.5 font-mono text-gray-800">{f.name}</td>
+                          <td className="px-4 py-2.5 text-gray-600">{f.type}</td>
+                          <td className="px-4 py-2.5 text-gray-500">{f.required ? "Yes" : "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -181,7 +180,7 @@ export default function BusinessSpec() {
         </div>
       </Card>
 
-      <TechnicalDetail label="raw business spec (Markdown)" className="mt-4">
+      <TechnicalDetail label="raw business spec (Markdown)" className="mt-5">
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap text-[11px] leading-relaxed">
           {markdown}
         </pre>

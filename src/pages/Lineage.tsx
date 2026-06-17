@@ -137,7 +137,7 @@ export default function Lineage() {
       </div>
 
       {/* Coverage census by derivation */}
-      <Card accent className="mt-4 p-4">
+      <Card accent className="mt-5 p-4">
         <h2 className="text-sm font-semibold text-gray-900">Coverage census</h2>
         <p className="mt-0.5 text-xs text-gray-500">
           How the graph's nodes were derived.
@@ -167,7 +167,7 @@ export default function Lineage() {
       </Card>
 
       {/* Lineage table */}
-      <Card className="mt-4 overflow-hidden p-0">
+      <Card className="mt-5 overflow-hidden p-0">
         <div className="border-b border-gray-100 p-3">
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -181,7 +181,7 @@ export default function Lineage() {
         </div>
         <div className="max-h-[560px] overflow-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-white">
+            <thead className="sticky top-0 bg-gray-50">
               <tr className="border-b border-gray-100 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
                 <th className="px-4 py-2.5">Node</th>
                 <th className="px-4 py-2.5">Kind</th>
@@ -195,17 +195,20 @@ export default function Lineage() {
                 const d = DERIVATION_LABELS[r.derivation];
                 const band = confidenceBand(r.confidence);
                 return (
-                  <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50/60">
-                    <td className="px-4 py-2 font-medium text-gray-800">{r.label}</td>
-                    <td className="px-4 py-2 text-xs text-gray-500">{r.kind}</td>
-                    <td className="px-4 py-2 font-mono text-[11px] text-gray-600">{r.sourceArtifact}</td>
-                    <td className="px-4 py-2">
+                  <tr
+                    key={r.id}
+                    className="border-b border-gray-50 transition-colors even:bg-gray-50/40 hover:bg-gray-50/60"
+                  >
+                    <td className="px-4 py-2.5 font-medium text-gray-800">{r.label}</td>
+                    <td className="px-4 py-2.5 text-xs text-gray-500">{r.kind}</td>
+                    <td className="px-4 py-2.5 font-mono text-[11px] text-gray-600">{r.sourceArtifact}</td>
+                    <td className="px-4 py-2.5">
                       <span className="flex items-center gap-1.5 text-xs text-gray-600">
                         <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
                         {d.plain}
                       </span>
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2.5">
                       <span title={confidencePct(r.confidence)}>
                         <Badge tone={band.tone}>{band.label}</Badge>
                       </span>

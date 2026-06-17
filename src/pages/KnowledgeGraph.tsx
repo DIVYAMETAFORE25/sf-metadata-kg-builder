@@ -9,7 +9,6 @@ import {
   Sparkles,
   RotateCcw,
   Loader2,
-  AlertCircle,
   Brain,
   Info,
   Share2,
@@ -25,6 +24,9 @@ import {
   StatTile,
   InfoTip,
   TechnicalDetail,
+  SectionHeading,
+  SegmentedControl,
+  ErrorNotice,
 } from "@/components/ui";
 import GraphCanvas from "@/components/graph/GraphCanvas";
 import {
@@ -272,38 +274,34 @@ export default function KnowledgeGraph() {
             <Badge tone={enriched ? "success" : "brand"}>
               <Sparkles size={12} /> Builder v{graph.stats.builderVersion}
             </Badge>
-            <div className="inline-flex items-center overflow-hidden rounded-lg border border-gray-300 bg-white">
-              <select
-                value={graphBackend}
-                onChange={(e) => setGraphBackend(e.target.value as GraphBackend)}
-                title="Choose the graph database backend"
-                className="border-0 bg-transparent py-2 pl-3 pr-1 text-sm font-semibold text-gray-700 outline-none focus:ring-0"
-              >
-                <option value="falkordb">FalkorDB</option>
-                <option value="memgraph">Memgraph</option>
-              </select>
-              <button
-                type="button"
-                onClick={saveToFalkorDB}
-                disabled={!falkorConfigured || pushing}
-                title={
-                  falkorConfigured
-                    ? `Persist this graph to ${backendLabel} for Cypher querying`
-                    : `Set ${graphBackend === "memgraph" ? "MEMGRAPH_HOST" : "FALKORDB_HOST"} in .env and restart to enable`
-                }
-                className="flex items-center gap-1.5 border-l border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {pushing ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" /> Saving…
-                  </>
-                ) : (
-                  <>
-                    <Database size={14} /> Save to Graph DB
-                  </>
-                )}
-              </button>
-            </div>
+            <SegmentedControl<GraphBackend>
+              size="sm"
+              options={[
+                { value: "falkordb", label: "FalkorDB" },
+                { value: "memgraph", label: "Memgraph" },
+              ]}
+              value={graphBackend}
+              onChange={setGraphBackend}
+            />
+            <Button
+              variant="secondary"
+              icon={pushing ? undefined : Database}
+              onClick={saveToFalkorDB}
+              disabled={!falkorConfigured || pushing}
+              title={
+                falkorConfigured
+                  ? `Persist this graph to ${backendLabel} for Cypher querying`
+                  : `Set ${graphBackend === "memgraph" ? "MEMGRAPH_HOST" : "FALKORDB_HOST"} in .env and restart to enable`
+              }
+            >
+              {pushing ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" /> Saving…
+                </>
+              ) : (
+                "Save to Graph DB"
+              )}
+            </Button>
             <Button
               variant="secondary"
               icon={Share2}
@@ -347,152 +345,144 @@ export default function KnowledgeGraph() {
         }
       />
 
-      {/* Active ontology banner */}
-      {ontology && (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700">
-          <Share2 size={18} className="mt-0.5 shrink-0 text-brand-500" />
-          <div>
-            <p className="font-semibold text-brand-800">
-              Graph built from your metadata, using “{ontology.source}” as the
-              blueprint.
-            </p>
-            <p className="mt-0.5">
-              The nodes are your Salesforce artifacts. Objects are classified
-              against the ontology’s {ontology.classes.length} classes and linked
-              using its object properties. Remove the import on the{" "}
-              <button
-                onClick={() => navigate("/ontology")}
-                className="font-semibold underline underline-offset-2"
-              >
-                Ontology page
-              </button>{" "}
-              to use only the built-in Salesforce ontology.
-            </p>
-          </div>
-        </div>
-      )}
+      {/* ── Actionable notices ─────────────────────────────────────────────
+          Only blocking / call-to-action states render as full notices. Every
+          informational + success state is summarized in the compact status
+          strip below, so the wall of banners no longer pushes the graph down. */}
 
-      {/* LLM status / result banners */}
+      {/* AI enrichment not configured — actionable CTA. */}
       {!configured && llmStatus && (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
-          <Info size={18} className="mt-0.5 shrink-0 text-gray-400" />
-          <div>
-            <p className="font-semibold text-gray-700">
-              AI enrichment is off — showing the rules-only graph.
-            </p>
-            <p className="mt-0.5">
+        <ErrorNotice
+          tone="warning"
+          title="AI enrichment is off — showing the rules-only graph"
+          message={
+            <>
               Add <code className="font-mono text-xs">OPENAI_API_KEY</code> to your{" "}
               <code className="font-mono text-xs">.env</code> file and restart the
               API service to enable LLM business-logic inference.
-            </p>
-          </div>
-        </div>
-      )}
-      {configured && !enriched && (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
-          <Info size={18} className="mt-0.5 shrink-0 text-warning-500" />
-          <div>
-            <p className="font-semibold">Rule-built graph is fully local.</p>
-            <p className="mt-0.5 text-warning-600">
-              “Enhance with AI” sends this org's metadata to{" "}
-              <span className="font-medium">{llmStatus?.model}</span> — keep it
-              off for confidential company metadata unless approved.
-            </p>
-          </div>
-        </div>
-      )}
-      {enrichError && (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          <div>
-            <p className="font-semibold">AI enrichment failed</p>
-            <p className="mt-0.5 text-error-600">{enrichError}</p>
-          </div>
-        </div>
-      )}
-      {enrichInfo && !enrichError && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700">
-          <span className="flex items-center gap-2 font-medium">
-            <Sparkles size={16} /> {enrichInfo}
-          </span>
-          <button
-            onClick={clearEnrich}
-            className="text-xs font-semibold text-success-700 underline-offset-2 hover:underline"
-          >
-            Clear AI links
-          </button>
-        </div>
+            </>
+          }
+        />
       )}
 
-      {/* Graph store: not configured notice */}
+      {/* Graph store not configured — actionable CTA. */}
       {falkorStatusLoaded && !falkorConfigured && (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
-          <Database size={18} className="mt-0.5 shrink-0 text-gray-400" />
-          <div className="flex-1">
-            <p className="font-semibold text-gray-700">
-              {backendLabel} not configured — "Save to Graph DB" is disabled.
-            </p>
-            <p className="mt-0.5">
+        <ErrorNotice
+          tone="warning"
+          title={`${backendLabel} not configured — "Save to Graph DB" is disabled`}
+          message={
+            <>
               Add{" "}
-              <code className="rounded bg-gray-200 px-1 py-0.5 font-mono text-xs">
+              <code className="rounded bg-warning-100 px-1 py-0.5 font-mono text-xs">
                 {graphBackend === "memgraph" ? "MEMGRAPH_HOST=localhost" : "FALKORDB_HOST=localhost"}
               </code>{" "}
               to your{" "}
-              <code className="rounded bg-gray-200 px-1 py-0.5 font-mono text-xs">.env</code>{" "}
-              file and restart the API server. {backendLabel} must be running on port{" "}
-              <code className="rounded bg-gray-200 px-1 py-0.5 font-mono text-xs">
+              <code className="rounded bg-warning-100 px-1 py-0.5 font-mono text-xs">.env</code>{" "}
+              file and restart the API server. {backendLabel} must be running on
+              port{" "}
+              <code className="rounded bg-warning-100 px-1 py-0.5 font-mono text-xs">
                 {graphBackend === "memgraph" ? "7687" : "6379"}
               </code>
-              .
-            </p>
-            <p className="mt-1 text-xs text-gray-400">
-              Quick start:{" "}
-              <code className="font-mono">
+              . Quick start:{" "}
+              <code className="font-mono text-xs">
                 {graphBackend === "memgraph"
                   ? "docker run -p 7687:7687 memgraph/memgraph-mage"
                   : "docker run -p 6379:6379 -p 3000:3000 falkordb/falkordb"}
               </code>
-            </p>
-          </div>
-        </div>
+            </>
+          }
+        />
       )}
 
-      {/* Graph store: push success */}
+      {/* AI enrichment failed — actionable error. */}
+      {enrichError && (
+        <ErrorNotice title="AI enrichment failed" message={enrichError} />
+      )}
+
+      {/* Graph store push failed — actionable error. */}
+      {pushError && (
+        <ErrorNotice title={`${backendLabel} push failed`} message={pushError} />
+      )}
+
+      {/* ── Compact status strip ───────────────────────────────────────────
+          Collapses the ontology-blueprint note, the local/privacy reminder and
+          the enrich / push success messages into a single row of badges. The
+          full success detail (Cypher snippet, links) sits behind a disclosure. */}
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        {ontology && (
+          <Badge tone="brand">
+            <Share2 size={12} /> Blueprint: {ontology.source} ·{" "}
+            {ontology.classes.length} classes
+          </Badge>
+        )}
+        {configured && !enriched && (
+          <Badge tone="warning">
+            <Info size={12} /> AI off · rule-built graph is fully local
+          </Badge>
+        )}
+        {enrichInfo && !enrichError && (
+          <Badge tone="success">
+            <Sparkles size={12} /> {enrichInfo}
+          </Badge>
+        )}
+        {pushSuccess && (
+          <Badge tone="success">
+            <CheckCircle size={12} /> {pushSuccess}
+          </Badge>
+        )}
+
+        {/* Inline actions that used to live in the success banners. */}
+        {enrichInfo && !enrichError && (
+          <button
+            onClick={clearEnrich}
+            className="font-semibold text-gray-500 underline-offset-2 hover:text-gray-700 hover:underline"
+          >
+            Clear AI links
+          </button>
+        )}
+        {ontology && (
+          <button
+            onClick={() => navigate("/ontology")}
+            className="font-semibold text-gray-500 underline-offset-2 hover:text-gray-700 hover:underline"
+          >
+            Manage ontology
+          </button>
+        )}
+        {configured && !enriched && (
+          <span className="text-gray-400">
+            “Enhance with AI” sends metadata to {llmStatus?.model} — keep off for
+            confidential metadata unless approved.
+          </span>
+        )}
+      </div>
+
+      {/* Push-success detail (links + Cypher) tucked behind a disclosure. */}
       {pushSuccess && (
-        <div className="mb-4 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700">
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 font-semibold">
-              <CheckCircle size={16} /> {pushSuccess}
-            </span>
-            <div className="flex items-center gap-2">
-              <a
-                href={graphBackend === "memgraph" ? "http://localhost:3001" : "http://localhost:3000"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-success-300 bg-white/70 px-2.5 py-1 text-xs font-semibold text-success-700 hover:bg-white"
-              >
-                {graphBackend === "memgraph" ? "Memgraph Lab" : "FalkorDB Browser"}
-              </a>
-              <button
-                onClick={() => navigate("/falkordb")}
-                className="text-xs font-semibold text-success-700 underline-offset-2 hover:underline"
-              >
-                Query in app →
-              </button>
-            </div>
+        <TechnicalDetail label="query instructions" className="mt-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={graphBackend === "memgraph" ? "http://localhost:3001" : "http://localhost:3000"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-brand-700 underline-offset-2 hover:underline"
+            >
+              {graphBackend === "memgraph" ? "Memgraph Lab" : "FalkorDB Browser"}
+            </a>
+            <button
+              onClick={() => navigate("/falkordb")}
+              className="font-semibold text-brand-700 underline-offset-2 hover:underline"
+            >
+              Query in app →
+            </button>
           </div>
           {savedGraphName && (
-            <p className="mt-1.5 text-xs text-success-600">
+            <p className="mt-2">
               {graphBackend === "memgraph" ? (
-                <>
-                  Open <strong>Memgraph Lab</strong> (localhost:3001), then run:{" "}
-                </>
+                <>Open Memgraph Lab (localhost:3001), then run: </>
               ) : (
-                <>
-                  Connect to <strong>localhost:6379</strong> in FalkorDB Browser, then run:{" "}
-                </>
+                <>Connect to localhost:6379 in FalkorDB Browser, then run: </>
               )}
-              <code className="rounded bg-success-100 px-1 font-mono">
+              <code className="rounded bg-gray-200 px-1">
                 {graphBackend === "memgraph"
                   ? `MATCH (n {_graph: '${savedGraphName}'}) RETURN n LIMIT 50`
                   : "MATCH (n) RETURN n LIMIT 50"}
@@ -501,26 +491,15 @@ export default function KnowledgeGraph() {
                 <>
                   {" "}
                   on graph{" "}
-                  <code className="rounded bg-success-100 px-1 font-mono">{savedGraphName}</code>
+                  <code className="rounded bg-gray-200 px-1">{savedGraphName}</code>
                 </>
               )}
             </p>
           )}
-        </div>
+        </TechnicalDetail>
       )}
 
-      {/* Graph store: push error */}
-      {pushError && (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700">
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          <div>
-            <p className="font-semibold">{backendLabel} push failed</p>
-            <p className="mt-0.5 text-error-600">{pushError}</p>
-          </div>
-        </div>
-      )}
-
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
           code="NODES"
           value={formatNumber(filtered.nodes.length)}
@@ -550,7 +529,7 @@ export default function KnowledgeGraph() {
       </div>
 
       {/* Controls */}
-      <Card className="mb-4 p-4">
+      <Card className="mt-5 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
             <Search
@@ -586,63 +565,67 @@ export default function KnowledgeGraph() {
           </div>
         </div>
 
-        {/* Edge source / confidence legend */}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-gray-100 pt-3">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
-            Edge source
-          </span>
-          {DERIVATION_STYLE_LIST.map((d) => (
-            <span key={d.id} className="flex items-center gap-1.5 text-xs text-gray-600">
-              <svg width="22" height="6" className="shrink-0">
-                <line
-                  x1="0"
-                  y1="3"
-                  x2="22"
-                  y2="3"
-                  stroke={d.color}
-                  strokeWidth="2"
-                  strokeDasharray={d.dashed ? "4 3" : undefined}
-                />
-              </svg>
-              {d.label}
-            </span>
-          ))}
-        </div>
-
-        {/* Node provenance legend (border style = how a node was derived). */}
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">
-            Node source
-            <InfoTip text="A node's border shows how it was derived: solid = directly from Salesforce or human-confirmed; dashed = inferred or AI-suggested." />
-          </span>
-          {DERIVATION_LABEL_LIST.map((d) => {
-            const dashed = d.status === "inferred" || d.status === "synthesized";
-            return (
-              <span
-                key={d.status}
-                className="flex items-center gap-1.5 text-xs text-gray-600"
-              >
-                <svg width="14" height="14" className="shrink-0">
-                  <rect
-                    x="1.5"
-                    y="1.5"
-                    width="11"
-                    height="11"
-                    rx="3"
-                    fill="none"
+        {/* Legends tucked behind a disclosure to reclaim vertical space. */}
+        <TechnicalDetail label="legend" className="mt-3 border-t border-gray-100 pt-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <SectionHeading
+              title="Edge source"
+              className="mb-0 mr-1 w-full sm:w-auto"
+            />
+            {DERIVATION_STYLE_LIST.map((d) => (
+              <span key={d.id} className="flex items-center gap-1.5 text-xs text-gray-600">
+                <svg width="22" height="6" className="shrink-0">
+                  <line
+                    x1="0"
+                    y1="3"
+                    x2="22"
+                    y2="3"
                     stroke={d.color}
-                    strokeWidth="1.5"
-                    strokeDasharray={dashed ? "3 2" : undefined}
+                    strokeWidth="2"
+                    strokeDasharray={d.dashed ? "4 3" : undefined}
                   />
                 </svg>
-                {d.plain}
+                {d.label}
               </span>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+
+          {/* Node provenance legend (border style = how a node was derived). */}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <SectionHeading
+              title="Node source"
+              tip="A node's border shows how it was derived: solid = directly from Salesforce or human-confirmed; dashed = inferred or AI-suggested."
+              className="mb-0 mr-1 w-full sm:w-auto"
+            />
+            {DERIVATION_LABEL_LIST.map((d) => {
+              const dashed = d.status === "inferred" || d.status === "synthesized";
+              return (
+                <span
+                  key={d.status}
+                  className="flex items-center gap-1.5 text-xs text-gray-600"
+                >
+                  <svg width="14" height="14" className="shrink-0">
+                    <rect
+                      x="1.5"
+                      y="1.5"
+                      width="11"
+                      height="11"
+                      rx="3"
+                      fill="none"
+                      stroke={d.color}
+                      strokeWidth="1.5"
+                      strokeDasharray={dashed ? "3 2" : undefined}
+                    />
+                  </svg>
+                  {d.plain}
+                </span>
+              );
+            })}
+          </div>
+        </TechnicalDetail>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
         {/* Canvas */}
         <Card className="relative overflow-hidden p-0">
           <div className="h-[620px] w-full bg-gray-50/60">
@@ -781,7 +764,7 @@ export default function KnowledgeGraph() {
               <div className="mt-4 text-[10px] font-bold uppercase tracking-wide text-gray-400">
                 Relationships ({selectedEdges.length})
               </div>
-              <div className="mt-2 space-y-2 overflow-y-auto">
+              <div className="mt-2 max-h-80 space-y-2 overflow-y-auto">
                 {selectedEdges.map((e) => {
                   const outgoing = e.source === selectedId;
                   const other = outgoing ? e.target : e.source;
@@ -789,7 +772,7 @@ export default function KnowledgeGraph() {
                   return (
                     <div
                       key={e.id}
-                      className="rounded-lg border border-gray-100 bg-gray-50 px-2.5 py-2"
+                      className="rounded-lg border border-gray-100 px-2.5 py-2 transition-colors hover:bg-gray-50/60"
                     >
                       <button
                         onClick={() => setSelectedId(other)}

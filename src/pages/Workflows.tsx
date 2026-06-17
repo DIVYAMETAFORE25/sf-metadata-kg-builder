@@ -24,6 +24,7 @@ import {
   EmptyState,
   ErrorNotice,
   InfoTip,
+  SectionHeading,
 } from "@/components/ui";
 import { usePipeline } from "@/store/PipelineContext";
 import { cn } from "@/lib/utils";
@@ -255,7 +256,7 @@ export default function Workflows() {
         <Card className="mt-4 p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-gray-900">{workflow.name}</h3>
+              <h3 className="text-sm font-semibold text-gray-900">{workflow.name}</h3>
               {workflow.description && (
                 <p className="mt-0.5 text-xs text-gray-500">{workflow.description}</p>
               )}
@@ -319,7 +320,7 @@ export default function Workflows() {
             ) : (
               <XCircle size={18} className="text-error-600" />
             )}
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="text-sm font-semibold text-gray-900">
               {runOk ? "Run completed" : "Run stopped on an error"}
             </h3>
           </div>
@@ -334,7 +335,7 @@ export default function Workflows() {
       {/* Saved workflows */}
       {saved.length > 0 && (
         <Card className="mt-4 p-4">
-          <h3 className="text-sm font-bold text-gray-900">Saved workflows</h3>
+          <SectionHeading title="Saved workflows" className="mb-2" />
           <div className="mt-2 space-y-1.5">
             {saved.map((s) => (
               <div
@@ -373,10 +374,11 @@ export default function Workflows() {
       {/* Tool catalog reference */}
       {tools.length > 0 && (
         <Card className="mt-4 p-4">
-          <h3 className="flex items-center gap-1 text-sm font-bold text-gray-900">
-            Tool catalog
-            <InfoTip text="The fixed set of steps the agent can compose. New behaviour comes from combining these — not from new hardcoded routes." />
-          </h3>
+          <SectionHeading
+            title="Tool catalog"
+            tip="The fixed set of steps the agent can compose. New behaviour comes from combining these — not from new hardcoded routes."
+            className="mb-2"
+          />
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {tools.map((t) => (
               <div key={t.type} className="rounded-lg border border-gray-100 p-2.5">

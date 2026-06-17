@@ -45,6 +45,11 @@ const PRINT_CSS = `
   .no-print { display: none !important; }
 }`;
 
+/** Clip a long hash/ID for display (~20 chars) — full value rides on title=. */
+function truncateHash(v: string, max = 20) {
+  return v.length > max ? `${v.slice(0, max)}…` : v;
+}
+
 export default function CertificatePage() {
   const navigate = useNavigate();
   const { metadata, status, bundleName } = usePipeline();
@@ -235,31 +240,14 @@ export default function CertificatePage() {
           {/* Verdict summary — three pillars, each expandable to its evidence. */}
           <div className="no-print grid grid-cols-1 gap-4 sm:grid-cols-3">
             {pillars.map((p) => (
-              <button
+              <PillarButton
                 key={p.key}
+                label={p.label}
+                blurb={p.blurb}
+                ok={p.ok}
+                open={open === p.key}
                 onClick={() => setOpen(open === p.key ? null : p.key)}
-                className={cn(
-                  "rounded-2xl border p-4 text-left transition-colors",
-                  p.ok
-                    ? "border-success-200 bg-success-50 hover:bg-success-100/60"
-                    : "border-error-200 bg-error-50"
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-bold text-gray-900">
-                    {p.ok ? (
-                      <CheckCircle2 size={18} className="text-success-600" />
-                    ) : (
-                      <PauseCircle size={18} className="text-error-600" />
-                    )}
-                    {p.label}
-                  </span>
-                  <span className="text-[11px] font-semibold text-gray-400">
-                    {open === p.key ? "hide" : "details"}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-gray-600">{p.blurb}</p>
-              </button>
+              />
             ))}
           </div>
 
@@ -309,21 +297,24 @@ export default function CertificatePage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-gray-100 bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
-                        <th className="px-4 py-2">Dimension</th>
-                        <th className="px-4 py-2 text-right">Source</th>
-                        <th className="px-4 py-2 text-right">Graph</th>
-                        <th className="px-4 py-2 text-right">Matched</th>
-                        <th className="px-4 py-2 text-right">Result</th>
+                        <th className="px-4 py-2.5">Dimension</th>
+                        <th className="px-4 py-2.5 text-right">Source</th>
+                        <th className="px-4 py-2.5 text-right">Graph</th>
+                        <th className="px-4 py-2.5 text-right">Matched</th>
+                        <th className="px-4 py-2.5 text-right">Result</th>
                       </tr>
                     </thead>
                     <tbody>
                       {cert.dimensions.map((d) => (
-                        <tr key={d.name} className="border-b border-gray-50 last:border-0">
-                          <td className="px-4 py-2 font-medium text-gray-800">{d.name}</td>
-                          <td className="px-4 py-2 text-right tabular-nums text-gray-600">{d.sourceCount}</td>
-                          <td className="px-4 py-2 text-right tabular-nums text-gray-600">{d.graphCount}</td>
-                          <td className="px-4 py-2 text-right tabular-nums text-gray-600">{d.matched}</td>
-                          <td className="px-4 py-2 text-right">
+                        <tr
+                          key={d.name}
+                          className="border-b border-gray-50 transition-colors last:border-0 hover:bg-gray-50/60"
+                        >
+                          <td className="px-4 py-2.5 font-medium text-gray-800">{d.name}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums text-gray-600">{d.sourceCount}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums text-gray-600">{d.graphCount}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums text-gray-600">{d.matched}</td>
+                          <td className="px-4 py-2.5 text-right">
                             {d.complete ? (
                               <span className="font-semibold text-success-700">✓ complete</span>
                             ) : (
@@ -340,19 +331,40 @@ export default function CertificatePage() {
 
                 {/* Signature block */}
                 <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 rounded-xl bg-gray-50 px-4 py-3 text-xs sm:grid-cols-2">
-                  <Field label="Certificate ID" mono value={cert.certificateId} />
+                  <Field
+                    label="Certificate ID"
+                    mono
+                    value={truncateHash(cert.certificateId)}
+                    title={cert.certificateId}
+                  />
                   <Field label="Signed at" value={new Date(cert.signedAt).toLocaleString()} />
                   <Field label="Algorithm" value={cert.algorithm} />
-                  <Field label="Evidence key" mono value={cert.keyId} />
-                  <Field label="Graph fingerprint" mono value={`${cert.graphSha.slice(0, 24)}…`} />
-                  <Field label="Ledger hash" mono value={`${cert.ledgerHash.slice(0, 24)}…`} />
+                  <Field
+                    label="Evidence key"
+                    mono
+                    value={truncateHash(cert.keyId)}
+                    title={cert.keyId}
+                  />
+                  <Field
+                    label="Graph fingerprint"
+                    mono
+                    value={truncateHash(cert.graphSha)}
+                    title={cert.graphSha}
+                  />
+                  <Field
+                    label="Ledger hash"
+                    mono
+                    value={truncateHash(cert.ledgerHash)}
+                    title={cert.ledgerHash}
+                  />
                   {cert.shacl && (
                     <>
                       <Field label="SHACL suite" value={cert.shacl.shapeSuiteVersion} />
                       <Field
                         label="SHACL report"
                         mono
-                        value={`${cert.shacl.validationReportHash.replace(/^sha256:/, "").slice(0, 20)}…`}
+                        value={truncateHash(cert.shacl.validationReportHash.replace(/^sha256:/, ""))}
+                        title={cert.shacl.validationReportHash}
                       />
                     </>
                   )}
@@ -417,19 +429,70 @@ function ClaimWord({ ok, children }: { ok: boolean; children: ReactNode }) {
   );
 }
 
+/** One of the three proof pillars (Complete / Faithful / Compliant). */
+function PillarButton({
+  label,
+  blurb,
+  ok,
+  open,
+  onClick,
+}: {
+  label: string;
+  blurb: string;
+  ok: boolean;
+  open: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "rounded-2xl border p-4 text-left transition-colors",
+        ok
+          ? "border-success-200 bg-success-50 hover:bg-success-100/60"
+          : "border-error-200 bg-error-50 hover:bg-error-100/60"
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2 text-sm font-bold text-gray-900">
+          {ok ? (
+            <CheckCircle2 size={18} className="text-success-600" />
+          ) : (
+            <PauseCircle size={18} className="text-error-600" />
+          )}
+          {label}
+        </span>
+        <span className="text-[11px] font-semibold text-gray-400">
+          {open ? "hide" : "details"}
+        </span>
+      </div>
+      <p className="mt-1 text-xs text-gray-600">{blurb}</p>
+    </button>
+  );
+}
+
 function Field({
   label,
   value,
   mono,
+  title,
 }: {
   label: string;
   value: string;
   mono?: boolean;
+  /** Full untruncated value, surfaced on hover for clipped hashes/IDs. */
+  title?: string;
 }) {
   return (
-    <div className="flex justify-between gap-3">
-      <span className="text-gray-500">{label}</span>
-      <span className={cn("text-right font-medium text-gray-800", mono && "font-mono")}>
+    <div className="flex items-center justify-between gap-3">
+      <span className="shrink-0 text-gray-500">{label}</span>
+      <span
+        title={title}
+        className={cn(
+          "min-w-0 truncate text-right font-medium text-gray-800",
+          mono && "font-mono"
+        )}
+      >
         {value}
       </span>
     </div>
@@ -471,8 +534,11 @@ function ComplianceDetail({
               value={String(cert.shacl.advisoryWarningCount)}
             />
           </div>
-          <p className="mt-2 break-all font-mono text-[11px] text-gray-400">
-            {cert.shacl.validationReportHash}
+          <p
+            className="mt-2 truncate font-mono text-[11px] text-gray-400"
+            title={cert.shacl.validationReportHash}
+          >
+            {truncateHash(cert.shacl.validationReportHash)}
           </p>
         </div>
       ) : (
@@ -523,8 +589,13 @@ function ChecksumList({ cert }: { cert: Cert }) {
       <div className="mt-2 max-h-60 space-y-1 overflow-y-auto">
         {entries.map(([entity, sum]) => (
           <div key={entity} className="flex items-center justify-between gap-3 text-xs">
-            <span className="font-medium text-gray-700">{entity}</span>
-            <span className="font-mono text-[11px] text-gray-400">{sum.slice(0, 20)}…</span>
+            <span className="shrink-0 font-medium text-gray-700">{entity}</span>
+            <span
+              className="truncate font-mono text-[11px] text-gray-400"
+              title={sum}
+            >
+              {truncateHash(sum)}
+            </span>
           </div>
         ))}
       </div>

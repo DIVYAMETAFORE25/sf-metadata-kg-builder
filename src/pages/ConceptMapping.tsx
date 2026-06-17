@@ -17,10 +17,10 @@ import {
   Button,
   Card,
   EmptyState,
+  SegmentedControl,
   StatTile,
   InfoTip,
 } from "@/components/ui";
-import PhaseStrip from "@/components/PhaseStrip";
 import { usePipeline } from "@/store/PipelineContext";
 import { cn } from "@/lib/utils";
 import {
@@ -37,7 +37,7 @@ const DOMAIN_TONE: Record<string, string> = {
   CRM: "bg-brand-50 text-brand-700 ring-brand-200",
   ITSM: "bg-sky-50 text-sky-700 ring-sky-200",
   HCM: "bg-violet-50 text-violet-700 ring-violet-200",
-  Generic: "bg-gray-100 text-gray-600 ring-gray-200",
+  Generic: "bg-gray-50 text-gray-700 ring-gray-200",
 };
 
 export default function ConceptMapping() {
@@ -94,10 +94,6 @@ export default function ConceptMapping() {
         }
       />
 
-      <div className="mb-5">
-        <PhaseStrip currentId="classification" />
-      </div>
-
       {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile code="OBJECTS" value={stats.total} label="Salesforce objects" icon={Boxes} />
@@ -107,7 +103,7 @@ export default function ConceptMapping() {
       </div>
 
       {/* Type-agnostic coverage note */}
-      <Card className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-3 text-xs text-gray-600">
+      <Card className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 p-4 text-xs text-gray-600">
         <span className="flex items-center gap-1.5 font-semibold text-gray-700">
           <Sparkles size={14} className="text-brand-600" /> Also mapped
           <InfoTip text="Beyond objects, the other Salesforce artifacts map to their fixed ec: structural class — so the whole org is covered, not just the objects." />
@@ -121,27 +117,29 @@ export default function ConceptMapping() {
 
       {/* Controls */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <Segmented
-          options={[
-            { id: "all", label: `All (${stats.total})` },
-            { id: "mapped", label: `Mapped (${stats.mapped})` },
-            { id: "review", label: `Needs review (${stats.review})` },
-          ]}
+        <SegmentedControl<Filter>
+          size="sm"
           value={filter}
-          onChange={(v) => setFilter(v as Filter)}
-        />
-        <Segmented
+          onChange={setFilter}
           options={[
-            { id: "table", label: "Table", icon: TableIcon },
-            { id: "diagram", label: "Diagram", icon: Share2 },
+            { value: "all", label: `All (${stats.total})` },
+            { value: "mapped", label: `Mapped (${stats.mapped})` },
+            { value: "review", label: `Needs review (${stats.review})` },
           ]}
+        />
+        <SegmentedControl<View>
+          size="sm"
           value={view}
-          onChange={(v) => setView(v as View)}
+          onChange={setView}
+          options={[
+            { value: "table", label: "Table", icon: TableIcon },
+            { value: "diagram", label: "Diagram", icon: Share2 },
+          ]}
         />
       </div>
 
       {/* View */}
-      <div className="mt-4">
+      <div className="mt-5">
         {view === "table" ? (
           <MappingTable rows={filtered} />
         ) : (
@@ -158,38 +156,6 @@ function CoverageStat({ n, label }: { n: number; label: string }) {
       <span className="font-semibold text-gray-800">{n}</span>{" "}
       <span className="text-gray-500">{label}</span>
     </span>
-  );
-}
-
-function Segmented({
-  options,
-  value,
-  onChange,
-}: {
-  options: { id: string; label: string; icon?: typeof TableIcon }[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5">
-      {options.map((o) => {
-        const Icon = o.icon;
-        const active = o.id === value;
-        return (
-          <button
-            key={o.id}
-            onClick={() => onChange(o.id)}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-              active ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"
-            )}
-          >
-            {Icon && <Icon size={13} />}
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
@@ -263,7 +229,7 @@ function MappingTable({ rows }: { rows: ConceptMapping[] }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+            <tr className="border-b border-gray-100 bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">
               <th className="px-4 py-2.5">Salesforce object</th>
               <th className="px-2 py-2.5" />
               <th className="px-4 py-2.5">Shared concept</th>
@@ -274,8 +240,8 @@ function MappingTable({ rows }: { rows: ConceptMapping[] }) {
           </thead>
           <tbody>
             {rows.map((m) => (
-              <tr key={m.sourceId} className="border-b border-gray-50 align-top hover:bg-gray-50/60">
-                <td className="px-4 py-3">
+              <tr key={m.sourceId} className="border-b border-gray-50 align-top transition-colors hover:bg-gray-50/60">
+                <td className="px-4 py-2.5">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[13px] font-semibold text-gray-900">
                       {m.sourceApiName}
@@ -287,22 +253,22 @@ function MappingTable({ rows }: { rows: ConceptMapping[] }) {
                   )}
                   <div className="mt-1 text-xs text-gray-500">{m.reason}</div>
                 </td>
-                <td className="px-2 py-3 text-gray-300">
+                <td className="px-2 py-2.5 text-gray-300">
                   <ArrowRight size={16} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2.5">
                   <div className="flex items-center gap-2">
                     <ConceptLabel id={m.targetClassId} label={m.targetLabel} />
                     <DomainChip domain={m.targetDomain} />
                   </div>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2.5">
                   <ConfidencePill value={m.confidence} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2.5">
                   <StatusPill status={m.status} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2.5">
                   {m.status === "mapped" || m.suggestions.length === 0 ? (
                     <span className="text-xs text-gray-300">—</span>
                   ) : (
